@@ -99,6 +99,7 @@ export function classiques(m,viewer){
     finally{if(alive)launch.disabled=!verifie;}
   }));launch.className="primary";launch.disabled=true;
   async function preparation(action){
+    if(action==="verifier"&&!hyp.value.trim())throw Error("Écrivez votre hypothèse ou votre objectif exploratoire avant la vérification.");
     invalider();const rev=revision;status.textContent=action==="verifier"?"Vérification des entrées…":"Sauvegarde…";
     const item=await api("/api/classique/preparer/"+action,config());if(!alive||rev!==revision)return;
     parent=item.id;

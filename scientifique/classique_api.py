@@ -83,6 +83,8 @@ def preparer(action:str,proto:Protocole,request:Request):
     if action not in ("brouillon","verifier"):raise HTTPException(404)
     c=proto.model_dump()
     try:
+        if action=="verifier" and not c["hypothese"].strip():
+            raise ValueError("Écrivez votre hypothèse ou votre objectif exploratoire avant la vérification.")
         folder=source(c)
         if c["parent"]:
             dossier(c["parent"])
