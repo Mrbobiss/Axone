@@ -5,6 +5,10 @@ const choix=[
   ["motif","Ce passage EEG ressemble-t-il à d’autres moments de la séance ?","Choisir un passage de référence et chercher des formes similaires sur les mêmes voies. Une ressemblance peut aussi venir des yeux ou des muscles."]
 ];
 
+export function questionProposee(outil){
+  return choix.find(([id])=>id===outil)?.[1]||"";
+}
+
 export function questionsEtude(box,bilan,s,selectionner){
   box.replaceChildren(texte("h3","Ce que montrent les annotations"));
   if(bilan.message)box.append(texte("p",bilan.message));

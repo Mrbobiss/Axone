@@ -12,7 +12,7 @@
 
 ## Inspect, annotate and measure
 
-Choose **Sur mon PC → Préparer mon expérience** on a local recording. Select a measurement, condition comparison, waveform search or Tiny decoding, then **Ouvrir les réglages**. Write down the hypothesis, time window and electrodes. For classical instruments, **Enregistrer le brouillon** saves the draft to **Expériences**. **Vérifier le protocole** checks the inputs before a manual launch. **Expériences → Préparer une expérience EEG** takes you to the same recording chooser.
+Choose **Sur mon PC → Préparer mon expérience** on a local recording. Select a measurement, condition comparison, waveform search or Tiny decoding, then **Ouvrir les réglages**. The form carries over a suggested question. Keep it, refine it or write your own hypothesis. Check the time window, electrodes and conditions. For classical instruments, **Enregistrer le brouillon** saves a draft to **Expériences**. **Vérifier le protocole** shows how many trials are retained for an event-related comparison. **Lancer le protocole vérifié** computes the curves. **Expériences → Préparer une expérience EEG** takes you to the same recording chooser.
 
 On the NEMAR study page, **Que puis-je tester avec cette étude ?** counts timed events and reads the applicable BIDS labels for the selected recording. Unexplained codes remain unnamed. Choose a question, explicitly import the recording and select **Sur mon PC → Reprendre ma question**. Already imported recordings open directly in the settings.
 

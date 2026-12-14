@@ -1,4 +1,5 @@
 import {mesures} from "./eeg-mesures.js";
+import {questionProposee} from "./questions-etude.js";
 import {classiques} from "./instruments-classiques.js";
 import {lireObservation} from "./cahier-eeg.js";
 import {el,resultat,comparer} from "./eeg-resultats.js";
@@ -183,9 +184,9 @@ async function init(){
     const outil=params.get("outil");
     if(outil==="tiny"){
       tab("protocole");
-      $("hyp").placeholder="Par exemple : Tiny distinguera mieux les deux codes que l’EEG simple.";
+      $("hyp").value=m.decodage?questionProposee("tiny"):"Les stimulations sont-elles mieux distinguées avec Tiny qu’avec l’EEG simple ?";
       $("hyp").focus();
-    }else if(["evoque","motif"].includes(outil))instruments.proposer(outil);
+    }else if(["evoque","motif"].includes(outil))instruments.proposer(outil,params);
     else if(params.has("protocole")||outil==="protocole")instruments.ouvrir();
   }else say("Importez une séance dans la bibliothèque ou préparez le jeu de développement.");
   const id=params.get("experience");

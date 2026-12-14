@@ -248,11 +248,19 @@ async function navigate(){
   }
   if(!eeg)frame.contentWindow?.postMessage({type:"axone-pause-eeg"},location.origin);
   if(eeg){
-    const [, ,ref,note]=location.hash.split("/");
+    const fragment=location.hash.slice(1),separateur=fragment.indexOf("?");
+    const chemin=separateur<0?fragment:fragment.slice(0,separateur);
+    const [, ,ref,note,outil]=chemin.split("/");
     const query=ref==="observation"&&estObservation(note)?"?observation="+note+(location.hash.endsWith("/protocole")?"&protocole=1":""):
-      ref==="source"?"?source="+encodeURIComponent(note||"")+"&outil="+encodeURIComponent(location.hash.split("/")[4]||""):
+      ref==="source"?"?source="+encodeURIComponent(note||"")+"&outil="+encodeURIComponent(outil||""):
       ref==="classique"?"?classique="+encodeURIComponent(note||""):ref?"?experience="+encodeURIComponent(ref):"";
-    const src="app/atelier-eeg.html"+query;
+    let src="app/atelier-eeg.html"+query;
+    if(ref==="source"&&outil==="evoque"&&separateur>=0){
+      const options=new URLSearchParams(fragment.slice(separateur+1));
+      for(const [cle,valeur] of options){
+        if(["question","voie","condition"].includes(cle))src+="&"+cle+"="+encodeURIComponent(valeur);
+      }
+    }
     if(frame.getAttribute("src")!==src || retourAuSignal&&ref==="observation")frame.src=src;
     $("model").value="atelier-eeg";$("active-title").textContent="Enregistrements cérébraux humains";return;
   }

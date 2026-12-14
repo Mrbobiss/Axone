@@ -12,7 +12,7 @@
 
 ## Du signal au protocole
 
-Dans **Sur mon PC → Préparer mon expérience**, choisissez une mesure, une comparaison entre conditions, un motif ou un décodage avec Tiny. **Ouvrir les réglages** mène au protocole de cette séance. Formulez votre hypothèse, choisissez la période et les électrodes. Pour les instruments classiques, **Enregistrer le brouillon** conserve le projet dans **Expériences**. **Vérifier le protocole** précède le lancement manuel. Depuis **Expériences → Préparer une expérience EEG**, vous retrouvez le même choix de séances.
+Dans **Sur mon PC → Préparer mon expérience**, choisissez une mesure, une comparaison entre conditions, un motif ou un décodage avec Tiny. **Ouvrir les réglages** reprend la question choisie dans le formulaire. Vous pouvez la garder, la préciser ou écrire votre propre hypothèse. Vérifiez la période, les électrodes et les conditions. Pour les instruments classiques, **Enregistrer le brouillon** conserve le projet dans **Expériences**. **Vérifier le protocole** indique notamment les essais retenus pour une comparaison autour de marqueurs. **Lancer le protocole vérifié** calcule les courbes. Depuis **Expériences → Préparer une expérience EEG**, vous retrouvez le même choix de séances.
 
 Sur la fiche NEMAR, **Que puis-je tester avec cette étude ?** compte les événements horodatés du passage et lit les légendes BIDS applicables. Un code sans légende reste une étiquette à vérifier. **Choisir cette question** prépare la suite du parcours. Cliquez séparément sur **Importer la sélection**, puis sur **Sur mon PC → Reprendre ma question**. Pour une séance déjà présente, **Ouvrir les réglages** mène directement à l’atelier.
 

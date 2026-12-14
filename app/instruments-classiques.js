@@ -1,5 +1,6 @@
 import {api} from "./dossiers.js";
 import {download} from "./eeg-mesures.js";
+import {questionProposee} from "./questions-etude.js";
 
 const outils={
   motif:["Passages ressemblants","Ressemblance de la forme des courbes avec un passage de référence, de −1 à +1.","Comparer par corrélation de Pearson sur chaque voie puis moyenner. Le pas de recherche vaut la moitié de la durée du passage. Les huit meilleures fenêtres distinctes sont affichées.","Retrouver un motif sur la même séance et revenir à la courbe pour l’examiner.","Une fenêtre similaire peut refléter un artefact. La mesure ignore les amplitudes absolues. La cause du motif demande une vérification indépendante."],
@@ -56,6 +57,7 @@ export function classiques(m,viewer){
   const codeLabel=label("Conditions à comparer",codes),baseLabel=label("Corriger par une référence",base);baseLabel.className="inline";
   function actualiser(){
     const k=type.value, event=["evoque","prestimulus"].includes(k),welch=["spectre","coherence"].includes(k);
+    title.placeholder=outils[k][0];
     const visible=new Set(["debut","fin",...(event?["avant","apres"]:[]),...(welch||k==="artefacts"?["segment"]:[]),
       ...(k==="motif"?["recherche_debut","recherche_fin"]:[]),
       ...(welch?["recouvrement"]:[]),...(welch||k==="ondelettes"?["fmin","fmax"]:[]),
@@ -115,8 +117,11 @@ export function classiques(m,viewer){
   bar.className="actions";bar.append(bouton("Enregistrer le brouillon",handle(()=>preparation("brouillon"))),bouton("Vérifier le protocole",handle(()=>preparation("verifier"))),launch);
   grid.className="classique-grille";status.setAttribute("role","status");out.className="sortie";
   choices.append(el("summary","Voies de l’analyse et conditions"),label("Voies à analyser (sélection multiple)",channels),tous,utilisables,codeLabel);
-  hyp.placeholder="Par exemple : après le son, j’attends une réponse différente selon le côté stimulé.";
-  form.append(label("Ma question ou mon hypothèse",hyp),label("Instrument",type),help,label("Titre du protocole",title),choices,decisions,plage,grid,baseLabel,bar);
+  hyp.placeholder="Quelle question souhaitez-vous explorer sur cet enregistrement ?";
+  const question=label("Ma question ou mon hypothèse",hyp);
+  const aideQuestion=el("small","Axone conservera cette question avec le résultat. Vous pouvez la garder ou la modifier.");
+  question.append(aideQuestion);aideQuestion.hidden=true;
+  form.append(question,label("Instrument",type),help,label("Titre du protocole (facultatif)",title),choices,decisions,plage,grid,baseLabel,bar);
   form.oninput=invalider;form.onsubmit=e=>e.preventDefault();
   root.replaceChildren(form,status,out);actualiser();
   const options={responsive:true,displaylogo:false,toImageButtonOptions:{format:"png",filename:"axone-eeg"}};
@@ -173,8 +178,27 @@ export function classiques(m,viewer){
   }
   const sync=e=>{if(topo)topo(e.detail);};document.addEventListener("axone-instant",sync);
   return {ouvrir(){panel.open=true;panel.scrollIntoView({block:"start"});},
-    proposer(k){type.value=k;changerMode();choices.open=true;this.ouvrir();
-      status.textContent=k==="motif"?"Sélectionnez un passage sur une courbe et utilisez « Utiliser le passage sélectionné », ou réglez le début et la fin. Choisissez ensuite la zone à explorer.":"Sélectionnez vos conditions et écrivez votre hypothèse avant la vérification.";},
+    proposer(k,params){
+      type.value=k;changerMode();choices.open=true;
+      hyp.value=(params.get("question")?.trim()||questionProposee(k)).slice(0,hyp.maxLength);
+      aideQuestion.hidden=false;
+      const absents=[];
+      if(k==="evoque"){
+        for(const [cle,select] of [["voie",channels],["condition",codes]]){
+          const demandes=params.getAll(cle);
+          if(!demandes.length)continue;
+          const options=[...select.options];
+          const manquants=demandes.filter(nom=>!options.some(o=>o.text===nom));
+          absents.push(...manquants);
+          for(const o of options)o.selected=!manquants.length&&demandes.includes(o.text);
+        }
+      }
+      this.ouvrir();
+      if(absents.length)status.textContent="Libellés introuvables dans cette séance : "+absents.join(", ")+". Vérifiez les voies et les conditions.";
+      else if(k==="motif")status.textContent="La question est reprise. Choisissez le passage de référence et la zone à explorer.";
+      else if(params.has("voie")&&params.has("condition"))status.textContent="La question, la voie et les conditions du lien sont en place. Cliquez sur « Vérifier le protocole » pour voir le nombre d’essais retenus.";
+      else status.textContent="La question est reprise et reste modifiable. Vérifiez les voies, les conditions et la fenêtre autour du marqueur.";
+    },
     depuisNote(n){observation=n.id;inputs.debut.value=n.debut/m.fs;inputs.fin.value=n.fin/m.fs;title.value=n.brouillon?.titre||"Mesure du passage";
       hyp.value=n.brouillon?.hypothese||"";lier(n.brouillon?.canaux||[]);if(n.brouillon?.portee==="evenement"&&n.evenement){
         type.value="evoque";changerMode();inputs.avant.value=(n.debut-n.evenement.sample)*1000/m.fs;inputs.apres.value=(n.fin-n.evenement.sample)*1000/m.fs;

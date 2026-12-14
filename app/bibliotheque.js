@@ -210,7 +210,7 @@ async function locale(){
     if(s.tiny||s.id==="mne-sample"||s.id.startsWith("acq-"))objectif.add(new Option("Comparer les prédictions avec et sans Tiny","tiny"));
     objectif.onchange=()=>{configurer.href=path+"/"+objectif.value;};
     preparer.append(element("summary","Préparer mon expérience"),champ("Qu’aimeriez-vous faire sur cette séance ?",objectif),
-      element("p","Choisissez votre objectif, puis écrivez votre hypothèse dans les réglages. Vous déciderez quand lancer le calcul."),configurer);
+      element("p","Les questions proposées sont reprises dans les réglages. Vous pouvez les adapter avant de lancer le calcul."),configurer);
     card.append(element("h3",s.titre),element("p",s.participant+" · "+s.canaux.length+" voies · "+s.fs+" Hz"),
       element("p","Signal lisible · "+s.evenements+" marqueurs · "+s.positions+" positions connues · "+(s.tiny?"Tiny préparé":"Compatibilité Tiny à vérifier dans le protocole")),actions);
     if(s.provenance)card.append(element("small",s.provenance.catalogue+" · "+s.provenance.version+" · "+(s.provenance.licence||"Licence à vérifier")));
