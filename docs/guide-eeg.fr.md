@@ -26,6 +26,8 @@ Un **µV** est un millionième de volt. La tension dépend de la référence d�
 
 Sélectionnez un passage sur une courbe et enregistrez votre observation. Depuis le cahier, rouvrez le passage ou créez un brouillon lié. Dans **Instruments et protocoles EEG classiques**, choisissez l’instrument, écrivez votre hypothèse, sélectionnez les voies et réglez la fenêtre. La fin de la fenêtre est exclue. **Enregistrer le brouillon** conserve les réglages. **Vérifier le protocole** contrôle la faisabilité. **Lancer le protocole vérifié** exécute la mesure. L’export JSON conserve paramètres et valeurs. Les graphiques Plotly proposent aussi l’export PNG.
 
+Pour deux potentiels évoqués à une même électrode, réglez **Modifier la période de lecture** pour colorer un intervalle en millisecondes par rapport au marqueur. Sous le graphique, **Ce que montre ton résultat** explique l’écart moyen, le sens de la différence et les limites de l’observation. Pour les deux sons du protocole MMN d’ERP CORE v1.1.1, le texte reprend la légende publiée avec l’étude. Survolez une courbe pour lire l’écart à un instant précis.
+
 | Instrument | Mesure et interprétation |
 |---|---|
 | Potentiels évoqués | Moyenne des tensions alignées sur les événements d’une même condition, en µV. Une variation de latence entre essais peut atténuer un pic. |

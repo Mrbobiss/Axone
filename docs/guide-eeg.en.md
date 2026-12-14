@@ -26,6 +26,8 @@ A **µV** is one millionth of a volt. Its value depends on the recording referen
 
 Select a segment on a trace and save an observation. Reopen that passage from the notebook or turn the observation into a protocol draft. Expand **Instruments et protocoles EEG classiques**, enter a hypothesis, choose an instrument, select channels and set the time window. The end time is exclusive. **Enregistrer le brouillon** saves the configuration. **Vérifier le protocole** checks feasibility. **Lancer le protocole vérifié** runs the analysis. Export the settings and values as JSON or save a Plotly figure as PNG.
 
+For two evoked responses at one electrode, use **Modifier la période de lecture** to shade an interval in milliseconds relative to the event. Below the chart, **Ce que montre ton résultat** explains the mean difference, its direction and the limits of the observation. For the two tones in ERP CORE v1.1.1's MMN task, the report uses the study's published event definitions. Hover to read the difference at one instant.
+
 | Instrument | What it measures and a limitation |
 |---|---|
 | Evoked potentials | Mean voltage in µV across trials aligned to events within each condition. Variable response timing can attenuate peaks. |

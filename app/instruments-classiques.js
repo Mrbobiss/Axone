@@ -1,6 +1,7 @@
 import {api} from "./dossiers.js";
 import {download} from "./eeg-mesures.js";
 import {questionProposee} from "./questions-etude.js";
+import {lectureEvoquee} from "./lecture-evoquee.js";
 
 const outils={
   motif:["Passages ressemblants","Ressemblance de la forme des courbes avec un passage de référence, de −1 à +1.","Comparer par corrélation de Pearson sur chaque voie puis moyenner. Le pas de recherche vaut la moitié de la durée du passage. Les huit meilleures fenêtres distinctes sont affichées.","Retrouver un motif sur la même séance et revenir à la courbe pour l’examiner.","Une fenêtre similaire peut refléter un artefact. La mesure ignore les amplitudes absolues. La cause du motif demande une vérification indépendante."],
@@ -125,7 +126,7 @@ export function classiques(m,viewer){
   form.oninput=invalider;form.onsubmit=e=>e.preventDefault();
   root.replaceChildren(form,status,out);actualiser();
   const options={responsive:true,displaylogo:false,toImageButtonOptions:{format:"png",filename:"axone-eeg"}};
-  async function afficher(item){
+  async function afficher(item,periode){
     stopper();out.replaceChildren();if(!item.resultat)return;
     const r=item.resultat;out.append(el("h3",item.titre));
     out.append(bouton("Exporter paramètres et données JSON",()=>download("mesure-"+item.id+".json",JSON.stringify(item,null,2),"application/json")));
@@ -152,11 +153,32 @@ export function classiques(m,viewer){
     const layout={margin:{l:70,r:20,t:24,b:64},paper_bgcolor:"#fafbf6",plot_bgcolor:"#fafbf6",legend:{orientation:"h"}};
     if(r.type==="courbes"){
       const traces=r.series.map(s=>({type:"scatter",mode:"lines",name:s.nom,x:s.x,y:s.y}));
+      const deuxConditions=item.instrument==="evoque"&&r.voies?.length===1&&r.series.length===2;
+      if(deuxConditions){
+        const [a,b]=traces;
+        a.customdata=a.x.map((t,i)=>t===b.x[i]&&Number.isFinite(a.y[i])&&Number.isFinite(b.y[i])?a.y[i]-b.y[i]:null);
+        a.hovertemplate="%{y:.2f} µV · écart avec la deuxième courbe à cet instant %{customdata:+.2f} µV";
+        b.hovertemplate="%{y:.2f} µV";
+      }
       if(r.series.length===1 && r.series[0].ecart_type){
         const s=r.series[0],upper=s.y.map((y,i)=>y+s.ecart_type[i]),lower=s.y.map((y,i)=>y-s.ecart_type[i]);
         traces.unshift({x:[...s.x,...[...s.x].reverse()],y:[...upper,...lower.reverse()],fill:"toself",line:{width:0},fillcolor:"rgba(26,104,75,.15)",name:"± 1 écart-type",hoverinfo:"skip"});}
+      if(item.instrument==="evoque")layout.hovermode="x unified";
       await P.newPlot(graph,traces,{...layout,xaxis:{title:{text:r.x}},yaxis:{title:{text:r.y}}},options);
-      for(const s of r.series){if(s.puissance_uv2!=null||s.moyenne_uv!=null)out.append(el("small",s.nom+" · "+(s.puissance_uv2!=null?s.puissance_uv2.toPrecision(4)+" µV²":s.moyenne_uv.toPrecision(4)+" µV")+"   "));}
+      if(!alive||!graph.isConnected)return;
+      const valeurs=el("details");valeurs.append(el("summary","Valeurs moyennes sur toute la fenêtre"));
+      for(const s of r.series){
+        if(s.puissance_uv2!=null||s.moyenne_uv!=null)(deuxConditions?valeurs:out).append(el("small",s.nom+" · "+(s.puissance_uv2!=null?s.puissance_uv2.toPrecision(4)+" µV²":s.moyenne_uv.toPrecision(4)+" µV")+"   "));
+      }
+      if(deuxConditions){
+        if(valeurs.childElementCount>1)out.append(valeurs);
+        await lectureEvoquee(item,periode,graph,P,m.provenance);
+      }else if(item.instrument==="evoque"&&r.series.length){
+        const texte=el("section");texte.className="interpretation-eeg";
+        texte.append(el("h4","Ce que montre ton résultat"),el("p","Chaque courbe suit la tension moyenne d’une électrode pour une condition. Les essais sont alignés à 0 ms sur leur marqueur. Un pic indique à quel moment cette moyenne monte ou descend."));
+        if(r.series.length===1&&r.series[0].ecart_type)texte.append(el("p","La bande autour de la ligne montre la dispersion entre les essais. Plus elle est large, plus les réponses individuelles varient à cet instant."));
+        out.append(texte);
+      }
     }else if(r.type==="carte"){
       await P.newPlot(graph,[{type:"heatmap",x:r.x,y:r.y,z:r.z,colorscale:"Viridis",colorbar:{title:{text:r.unite}},hoverongaps:false}],
         {...layout,xaxis:{title:{text:"Temps dans la séance (s)"}},yaxis:{title:{text:"Fréquence (Hz)"}}},options);
@@ -203,11 +225,12 @@ export function classiques(m,viewer){
       hyp.value=n.brouillon?.hypothese||"";lier(n.brouillon?.canaux||[]);if(n.brouillon?.portee==="evenement"&&n.evenement){
         type.value="evoque";changerMode();inputs.avant.value=(n.debut-n.evenement.sample)*1000/m.fs;inputs.apres.value=(n.fin-n.evenement.sample)*1000/m.fs;
         for(const o of codes.options)o.selected=+o.value===n.evenement.code;}this.ouvrir();},
-    async restaurer(item){const c=item.config;title.value=c.titre;hyp.value=c.hypothese;type.value=c.instrument;base.checked=c.baseline;
+    async restaurer(item,periode){const c=item.config;title.value=c.titre;hyp.value=c.hypothese;type.value=c.instrument;base.checked=c.baseline;
       for(const k of Object.keys(inputs))if(c[k]!=null)inputs[k].value=c[k];lier(c.canaux);
       for(const o of codes.options)o.selected=c.codes.includes(+o.value);
       if(c.detection)chargerSignalements(await api("/api/classique/"+c.detection),c.signalements);
-      observation=c.observation;parent=item.id;actualiser();this.ouvrir();await afficher(item);
+      observation=c.observation;parent=item.id;actualiser();this.ouvrir();await afficher(item,periode);
+      if(alive&&item.etat==="Terminé"&&item.instrument==="evoque")out.scrollIntoView({block:"start"});
       if(item.etat==="Vérifié"){verifie=item.id;launch.disabled=false;}
       status.textContent=item.etat+" · "+item.date;},
     fermer(){alive=false;stopper();document.removeEventListener("axone-instant",sync);}};

@@ -261,6 +261,12 @@ async function navigate(){
         if(["question","voie","condition"].includes(cle))src+="&"+cle+"="+encodeURIComponent(valeur);
       }
     }
+    if(ref==="classique"&&separateur>=0){
+      const options=new URLSearchParams(fragment.slice(separateur+1));
+      for(const cle of ["debutLecture","finLecture"]){
+        if(options.has(cle))src+="&"+cle+"="+encodeURIComponent(options.get(cle));
+      }
+    }
     if(frame.getAttribute("src")!==src || retourAuSignal&&ref==="observation")frame.src=src;
     $("model").value="atelier-eeg";$("active-title").textContent="Enregistrements cérébraux humains";return;
   }

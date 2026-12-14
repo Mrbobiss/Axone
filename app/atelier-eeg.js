@@ -178,7 +178,7 @@ async function init(){
   }else if(params.has("classique")){
     const r=await fetch("/api/classique/"+encodeURIComponent(params.get("classique")));
     if(!r.ok)throw Error("Protocole classique indisponible.");
-    const item=await r.json();await loadSource(item.source);await instruments.restaurer(item);
+    const item=await r.json();await loadSource(item.source);await instruments.restaurer(item,params);
   }else if(state.sources.length){
     await loadSource(params.get("source")||$("source").value);
     const outil=params.get("outil");

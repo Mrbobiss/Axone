@@ -41,3 +41,7 @@ body{background:#edf1e9}main{max-width:1450px;padding:20px clamp(14px,3vw,52px) 
 #classique form{display:grid;gap:10px}#classique select[multiple]{min-height:84px}
 #classique .inline input{width:auto}#classique table{border-collapse:collapse;font-size:13px}#classique td,#classique th{padding:5px;text-align:left}
 #classique .sortie{overflow:auto}#classique .graphe{max-width:100%;min-width:0;min-height:340px}
+.lecture-evoquee{margin:12px 0;padding:14px 18px;border-left:3px solid var(--green);background:var(--tint);overflow-wrap:anywhere}
+.lecture-evoquee h4{margin:0}.lecture-evoquee p{margin:7px 0}.lecture-evoquee .ecart-lu{font-weight:650}
+.lecture-evoquee small{display:block;margin-top:8px}.ligne-intervalle{display:flex;flex-wrap:wrap;align-items:end;gap:12px}.ligne-intervalle label{max-width:10rem}
+.interpretation-eeg{margin:16px 0;max-width:72ch;overflow-wrap:anywhere;line-height:1.55}.interpretation-eeg h4{margin:0}.interpretation-eeg p{margin:6px 0}.interpretation-eeg small{display:block;margin-top:8px}
