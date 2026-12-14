@@ -38,7 +38,12 @@ export function resultat(r,container,handlers){
   controls.append(btn("Dupliquer · un facteur",()=>handlers.duplicate(r)),
     btn("Résultat complet JSON",()=>download(stem+".json",JSON.stringify(r,null,2),"application/json")),
     btn("Essais et prédictions CSV",()=>{const cols=Object.keys(r.predictions[0]);csvFile(stem+"-essais",[[...cols],...r.predictions.map(p=>cols.map(c=>p[c]))]);}));
-  container.append(controls,el("h3","Confusions entre stimulations"),el("p","Chaque ligne est une stimulation présentée. Chaque colonne est une réponse prédite. La diagonale compte les réponses justes."));
+  if(cfg.codes){
+    const delta=100*(average(r.scores.observe_tiny.accuracies)-average(r.scores.observe_signal.accuracies));
+    container.append(el("p","Différence Tiny moins EEG simple sur les cinq blocs : "+delta.toLocaleString("fr-FR",{maximumFractionDigits:2})+" points. Cette comparaison porte sur la séance sélectionnée."),
+      el("p",r.positions_estimees?.length?"Positions standard estimées : "+r.positions_estimees.join(", "):"Positions issues de l’acquisition."));
+  }
+  container.append(controls,el("h3","Confusions entre conditions"),el("p","Chaque ligne représente la condition enregistrée et chaque colonne la réponse prédite. La diagonale compte les réponses justes."));
   const matrices=el("div");matrices.className="matrix-grid";
   for(const k of ["observe_signal","observe_tiny"]){
     const box=el("div"),rows=r.scores[k].confusion.map((row,i)=>[r.classes[i],...row]);

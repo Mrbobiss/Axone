@@ -12,6 +12,12 @@
 
 ## Inspect, annotate and measure
 
+On the NEMAR study page, **Que puis-je tester avec cette étude ?** counts timed events and reads the applicable BIDS labels for the selected recording. Unexplained codes remain unnamed. Choose a question, explicitly import the recording and select **Sur mon PC → Reprendre ma question**. Already imported recordings open directly in the settings.
+
+For Tiny, choose two repeated markers, channels and a window from 100 to 1,000 ms on an imported recording. Both methods use the same trials and classifier. Each of five chronological blocks from the recording is held out in turn. Both classes must occur in every block after exclusions. The optional control shuffles labels within each block. **Lancer les deux décodeurs** starts the local computation. A difference on one recording needs independent validation on other participants. This protocol requires sampling above 150 Hz. Missing positions can be excluded or explicitly estimated from a named standard montage. The result records estimated channels.
+
+**Passages ressemblants** searches for windows whose waveform correlates with a chosen reference across the selected channels. It works without events or Tiny. Set the search region, inspect the ranked windows and revisit them on the trace. An artefact can also give a high correlation.
+
 **Sur mon PC → Ouvrir dans Mesures** opens the recording. The single-channel and multichannel views share a timeline, cursor and acquisition markers. Head selections choose which traces to display. Analysis channels are configured in each protocol.
 
 A **µV** is one millionth of a volt. Its value depends on the recording reference. A **sample** is a value acquired at one time point. At **200 Hz**, adjacent samples are **5 ms** apart. Vertical gain scales the display. Playback speed scales the rate of navigation. Event markers have the timing precision and latency of the acquisition system.

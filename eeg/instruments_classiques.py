@@ -44,6 +44,45 @@ def executer(m,folder,c,valider=False):
         return np.isfinite(data[a:b,ids]).all()
     def points(a,b):
         return data[a:b,ids].T.astype("float64")
+    if mode=="motif":
+        longueur=stop-start
+        if longueur<8 or longueur*len(ids)>500000:
+            raise ValueError("Choisissez une référence d’au moins 8 échantillons, avec au plus 500 000 valeurs.")
+        if not valide(start,stop):
+            raise ValueError("Le passage de référence contient une annotation ou des valeurs absentes.")
+        gauche=math.ceil(c.get("recherche_debut",0)*fs-1e-8)
+        droite=math.ceil(c["recherche_fin"]*fs-1e-8) if c.get("recherche_fin") is not None else m["n"]
+        if not 0<=gauche<droite<=m["n"]:
+            raise ValueError("Ajustez les bornes de la zone à explorer.")
+        pas=max(1,longueur//2)
+        fenetres=range(gauche,droite-longueur+1,pas)
+        if not len(fenetres) or len(fenetres)>100000 or len(fenetres)*longueur*len(ids)>500_000_000:
+            raise ValueError("Ajustez la zone à explorer ou le nombre de voies.")
+        ref=points(start,stop)
+        ref-=ref.mean(axis=1,keepdims=True)
+        normes=np.linalg.norm(ref,axis=1)
+        if np.any(normes==0):
+            raise ValueError("Une voie de référence est plate. Décochez-la ou changez de passage.")
+        ref/=normes[:,None]
+        result.update(pas=pas,zone=[gauche,droite],candidats=len(fenetres))
+        if valider:return result
+        scores=[]
+        for a in fenetres:
+            b=a+longueur
+            if (a<stop and b>start) or not valide(a,b):
+                continue
+            v=points(a,b)
+            v-=v.mean(axis=1,keepdims=True)
+            normes=np.linalg.norm(v,axis=1)
+            if np.all(normes>0):
+                score=np.mean(np.sum(ref*v,axis=1)/normes)
+                scores.append((float(np.clip(score,-1,1)),a))
+        meilleurs=[]
+        for score,a in sorted(scores,key=lambda item:-item[0]):
+            if all(abs(a-row["debut"])>=longueur for row in meilleurs):
+                meilleurs.append(dict(debut=a,fin=a+longueur,coefficient=score))
+                if len(meilleurs)==8:break
+        return dict(result,type="motifs",comparaisons=len(scores),passages=meilleurs)
     if mode in EVENEMENT:
         a,b=[echantillons(fs,t) for t in (c["avant"],c["apres"])]
         if a>=b or mode=="prestimulus" and b>0:

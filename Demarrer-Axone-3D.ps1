@@ -5,22 +5,31 @@ $urlAxone = "http://127.0.0.1:$portAxone"
 
 # Une session de la version précédente peut encore piloter un calcul NEURON.
 if ($Laboratoire) {
-    foreach ($candidat in 8766..8775) {
+    $trouveAxone = $false
+    foreach ($candidat in (@(8766..8775) + @(8876..8885))) {
         $portAxone = $candidat
         $urlAxone = "http://127.0.0.1:$portAxone"
+        # WSL peut écouter sur un port que Windows réserve et refuse de relayer.
+        $sonde = [Net.Sockets.TcpListener]::new([Net.IPAddress]::Loopback, $portAxone)
+        try {
+            $sonde.Start()
+            $trouveAxone = $true
+            break
+        } catch {
+            if ($_.Exception.GetBaseException().SocketErrorCode -eq [Net.Sockets.SocketError]::AccessDenied) { continue }
+        } finally { $sonde.Stop() }
         try {
             $existant = Invoke-RestMethod "$urlAxone/api/sante" -TimeoutSec 2
-            if ($existant.service -eq 'axone-3d' -and $existant.bibliotheque -eq 1) { break }
-        } catch {
-            if ($null -eq $_.Exception.Response) { break }
-        }
+            if ($existant.service -eq 'axone-3d' -and $existant.questions_etude -eq 1) { $trouveAxone = $true; break }
+        } catch { continue }
     }
+    if (-not $trouveAxone) { throw "Aucun port local disponible pour Axone." }
 }
 
 function Test-Axone {
     try {
         $etat = Invoke-RestMethod -Uri "$urlAxone/api/sante" -TimeoutSec 2
-        return $etat.service -eq 'axone-3d' -and $etat.protocole -eq 1 -and (-not $Laboratoire -or $etat.bibliotheque -eq 1)
+        return $etat.service -eq 'axone-3d' -and $etat.protocole -eq 1 -and (-not $Laboratoire -or $etat.questions_etude -eq 1)
     } catch { return $false }
 }
 

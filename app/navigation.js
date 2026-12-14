@@ -241,14 +241,16 @@ async function navigate(){
   const retourAuSignal=frame.hidden;
   frame.hidden=!eeg&&!biblio;$("instrument").hidden=eeg||biblio;$("save").hidden=eeg||biblio;
   if(biblio){
-    if(frame.getAttribute("src")!=="app/bibliotheque.html")frame.src="app/bibliotheque.html";
+    const cible=location.hash.split("/")[2]||"";
+    const src="app/bibliotheque.html"+(/^(on|nm)\d{6}$/.test(cible)?"?etude="+cible:"");
+    if(frame.getAttribute("src")!==src)frame.src=src;
     $("model").value="bibliotheque";$("active-title").textContent="Bibliothèque scientifique";return;
   }
   if(!eeg)frame.contentWindow?.postMessage({type:"axone-pause-eeg"},location.origin);
   if(eeg){
     const [, ,ref,note]=location.hash.split("/");
     const query=ref==="observation"&&estObservation(note)?"?observation="+note+(location.hash.endsWith("/protocole")?"&protocole=1":""):
-      ref==="source"?"?source="+encodeURIComponent(note||"")+(location.hash.endsWith("/protocole")?"&protocole=1":""):
+      ref==="source"?"?source="+encodeURIComponent(note||"")+"&outil="+encodeURIComponent(location.hash.split("/")[4]||""):
       ref==="classique"?"?classique="+encodeURIComponent(note||""):ref?"?experience="+encodeURIComponent(ref):"";
     const src="app/atelier-eeg.html"+query;
     if(frame.getAttribute("src")!==src || retourAuSignal&&ref==="observation")frame.src=src;

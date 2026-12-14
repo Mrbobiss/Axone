@@ -1,4 +1,8 @@
 main{max-width:1180px;margin:auto}#modes{margin:12px 0}#modes button[aria-pressed=true]{background:var(--green);color:white}
+.questions-etude{margin:12px 0;padding:16px;background:var(--tint);border-radius:8px;overflow-wrap:anywhere}
+.questions-etude section{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
+.questions-etude h4{margin:0}.questions-etude p{margin:6px 0 10px}.questions-etude details{margin:10px 0}
+.questions-etude table{width:100%;text-align:left}.questions-etude th,.questions-etude td{padding:5px}
 form,.choix-passage{display:grid;gap:12px}form{max-width:760px}form button{justify-self:start}
 #statut{min-height:1.4em;color:var(--green)}#resultats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr));gap:10px}
 #resultats article{margin:0 0 8px}#resultats h3{margin:0 0 8px;font-size:17px}

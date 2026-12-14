@@ -25,11 +25,13 @@ class Protocole(BaseModel):
     hypothese: str=Field(default="",max_length=1500)
     observation: str=""
     parent: str=""
-    instrument: Literal["evoque","prestimulus","topographie","spectre","ondelettes","coherence","artefacts"]
+    instrument: Literal["evoque","prestimulus","topographie","spectre","ondelettes","coherence","artefacts","motif"]
     canaux: list[StrictInt]=Field(max_length=2048)
     codes: list[StrictInt]=Field(default_factory=list,max_length=128)
     debut: float=Field(ge=0)
     fin: float=Field(ge=0)
+    recherche_debut: float=Field(default=0,ge=0)
+    recherche_fin: float | None=Field(default=None,ge=0)
     avant: float=Field(default=-100,ge=-60000,le=60000)
     apres: float=Field(default=400,ge=-60000,le=60000)
     baseline: bool=False

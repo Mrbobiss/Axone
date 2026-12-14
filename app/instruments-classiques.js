@@ -2,6 +2,7 @@ import {api} from "./dossiers.js";
 import {download} from "./eeg-mesures.js";
 
 const outils={
+  motif:["Passages ressemblants","Ressemblance de la forme des courbes avec un passage de référence, de −1 à +1.","Comparer par corrélation de Pearson sur chaque voie puis moyenner. Le pas de recherche vaut la moitié de la durée du passage. Les huit meilleures fenêtres distinctes sont affichées.","Retrouver un motif sur la même séance et revenir à la courbe pour l’examiner.","Une fenêtre similaire peut refléter un artefact. La mesure ignore les amplitudes absolues. La cause du motif demande une vérification indépendante."],
   evoque:["Potentiels évoqués","Tension en µV au fil du temps autour d’un marqueur.","Aligner les essais par condition et moyenner par voie. La dispersion est l’écart-type entre essais.","Comparer la réponse à plusieurs stimulations.","Une moyenne masque la variabilité. Une latence imprécise étale le pic."],
   prestimulus:["Analyse pré-stimulus","Tension moyenne, en µV, avant le marqueur.","Lire uniquement les échantillons antérieurs, puis moyenner par condition et voie.","Déterminer si les conditions différaient déjà avant zéro.","Un stimulus précédent ou l’ordre des essais peut expliquer un écart. Vérifier aussi les filtres déjà appliqués à la source."],
   spectre:["Spectre de puissance","Densité de puissance en µV²/Hz, et puissance intégrée en µV².","Moyenner les spectres de segments fenêtrés (Welch, fenêtre de Hann).","Comparer la répartition des rythmes dans une bande.","Les segments courts distinguent mal deux fréquences voisines. Un pic peut provenir du secteur ou des muscles."],
@@ -43,6 +44,7 @@ export function classiques(m,viewer){
   m.canaux.forEach((nom,i)=>channels.add(new Option(nom,i,false,i===0)));
   for(const [k,v] of Object.entries(m.classes))codes.add(new Option(v,k));
   const defs=[
+    ["recherche_debut","Début de la zone à explorer (s)",0],["recherche_fin","Fin de la zone à explorer (s)",Math.min(m.n/m.fs,60)],
     ["debut","Début dans la séance (s)",0],["fin","Fin exclue dans la séance (s)",Math.min(m.n/m.fs,5)],
     ["avant","Début relatif au marqueur (ms)",-100],["apres","Fin relative exclue (ms)",400],
     ["base_debut","Début de référence (ms)",-100],["base_fin","Fin de référence (ms)",0],
@@ -55,6 +57,7 @@ export function classiques(m,viewer){
   function actualiser(){
     const k=type.value, event=["evoque","prestimulus"].includes(k),welch=["spectre","coherence"].includes(k);
     const visible=new Set(["debut","fin",...(event?["avant","apres"]:[]),...(welch||k==="artefacts"?["segment"]:[]),
+      ...(k==="motif"?["recherche_debut","recherche_fin"]:[]),
       ...(welch?["recouvrement"]:[]),...(welch||k==="ondelettes"?["fmin","fmax"]:[]),
       ...(k==="ondelettes"?["frequences","cycles"]:[]),...(k==="topographie"?["pas_ms","echelle"]:[]),
       ...(k==="artefacts"?["amplitude","plat","saut"]:[]),...((k==="ondelettes"||k==="evoque")&&base.checked?["base_debut","base_fin"]:[])]);
@@ -121,6 +124,14 @@ export function classiques(m,viewer){
     const r=item.resultat;out.append(el("h3",item.titre));
     out.append(bouton("Exporter paramètres et données JSON",()=>download("mesure-"+item.id+".json",JSON.stringify(item,null,2),"application/json")));
     if(r.effectifs)out.append(el("p",r.effectifs.map(e=>e.condition+" · "+e.essais+" essais").join(" / ")+" · "+r.exclusions.length+" exclus"));
+    if(r.type==="motifs"){
+      const voir=n=>{viewer.pause();viewer.seek(n);};
+      out.append(bouton("Revoir le passage de référence",()=>voir(r.echantillons[0])),
+        el("p",r.comparaisons+" fenêtres comparées · pas "+(r.pas/m.fs).toFixed(3)+" s."));
+      if(!r.passages.length)out.append(el("p","Aucun autre passage exploitable dans cette zone."));
+      for(const row of r.passages)out.append(bouton((row.debut/m.fs).toFixed(3)+" s · corrélation "+row.coefficient.toFixed(3),()=>voir(row.debut)));
+      return;
+    }
     if(r.type==="table"){
       out.append(el("p",r.signalements.length+" fenêtres-voies signalées sur "+r.fenetres_voies+"."));
       if(r.signalements.length)out.append(bouton("Préparer une analyse avec ces signalements",()=>{
@@ -161,12 +172,14 @@ export function classiques(m,viewer){
   }
   const sync=e=>{if(topo)topo(e.detail);};document.addEventListener("axone-instant",sync);
   return {ouvrir(){panel.open=true;panel.scrollIntoView({block:"start"});},
+    proposer(k){type.value=k;changerMode();choices.open=true;this.ouvrir();
+      status.textContent=k==="motif"?"Sélectionnez un passage sur une courbe et utilisez « Utiliser le passage sélectionné », ou réglez le début et la fin. Choisissez ensuite la zone à explorer.":"Sélectionnez vos conditions et écrivez votre hypothèse avant la vérification.";},
     depuisNote(n){observation=n.id;inputs.debut.value=n.debut/m.fs;inputs.fin.value=n.fin/m.fs;title.value=n.brouillon?.titre||"Mesure du passage";
       hyp.value=n.brouillon?.hypothese||"";lier(n.brouillon?.canaux||[]);if(n.brouillon?.portee==="evenement"&&n.evenement){
         type.value="evoque";changerMode();inputs.avant.value=(n.debut-n.evenement.sample)*1000/m.fs;inputs.apres.value=(n.fin-n.evenement.sample)*1000/m.fs;
         for(const o of codes.options)o.selected=+o.value===n.evenement.code;}this.ouvrir();},
     async restaurer(item){const c=item.config;title.value=c.titre;hyp.value=c.hypothese;type.value=c.instrument;base.checked=c.baseline;
-      for(const k of Object.keys(inputs))inputs[k].value=c[k];lier(c.canaux);
+      for(const k of Object.keys(inputs))if(c[k]!=null)inputs[k].value=c[k];lier(c.canaux);
       for(const o of codes.options)o.selected=c.codes.includes(+o.value);
       if(c.detection)chargerSignalements(await api("/api/classique/"+c.detection),c.signalements);
       observation=c.observation;parent=item.id;actualiser();this.ouvrir();await afficher(item);

@@ -38,7 +38,7 @@ if (ROOT/"scientifique/sorties").is_dir():
 
 @app.get("/api/sante")
 def sante():
-    return {"service":"axone-3d", "protocole":1, "laboratoire":2, "atelier_eeg":1, "observations_eeg":1,"bibliotheque":1}
+    return {"service":"axone-3d", "protocole":1, "laboratoire":2, "atelier_eeg":1, "observations_eeg":1,"bibliotheque":1,"questions_etude":1}
 
 
 @app.get("/plotly.js")

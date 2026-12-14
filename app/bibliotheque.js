@@ -1,3 +1,4 @@
+import {questionsEtude} from "./questions-etude.js";
 const $=id=>document.getElementById(id);
 const element=(tag,texte)=>{const n=document.createElement(tag);if(texte!=null)n.textContent=texte;return n;};
 const statut=t=>$("statut").textContent=t;
@@ -56,7 +57,7 @@ async function ouvrir(id){
   const dl=element("dl");
   for(const [key,val] of [["Identifiant / version",id+" · "+(d.version||inconnu)],["Participants",d.participants],["Séances",d.seances],["Tâches",d.taches],["Électrodes",d.capteurs],["Fréquence (Hz)",d.hz],["Référence",d.reference],["Événements","À confirmer dans la séance"],["Étude entière",taille(d.taille)],["Licence",d.licence],["DOI",d.doi]])
     dl.append(element("dt",key),element("dd",val??inconnu));
-  box.append(dl,element("p","La consigne des auteurs permet de distinguer une direction imposée d’un choix libre. En l’absence de description, cette distinction reste à vérifier."));
+  box.append(dl);
   if(!d.version)return;
   const passages=await api("passages/"+id+"/"+encodeURIComponent(d.version));
   if(token!==generation)return;
@@ -100,7 +101,23 @@ async function ouvrir(id){
         }catch(e){graph.textContent=e.message;}
       }),graph);
     }else preview.append(element("p","Aperçu distant indisponible pour ce format. Les courbes seront accessibles après import."));
+    const panneau=element("section"),retour=element("p");
+    panneau.className="questions-etude";panneau.hidden=true;retour.setAttribute("role","status");
+    const explorer=bouton("Que puis-je tester avec cette étude ?",async()=>{
+      explorer.disabled=true;panneau.hidden=false;panneau.textContent="Lecture des annotations de cette séance…";
+      try{
+        const bilan=await api("questions",s);
+        if(token!==generation||rev!==selectionVersion)return;
+        questionsEtude(panneau,bilan,s,question=>{
+          sessionStorage.setItem("axone-question-"+bilan.ident,question);
+          if(bilan.locale){window.top.location.hash="laboratoire/eeg/source/"+bilan.ident+"/"+question;return;}
+          retour.textContent="Question choisie. Importez cette sélection puis ouvrez « Reprendre ma question » dans Sur mon PC.";
+          boutonImport.scrollIntoView({block:"center"});boutonImport.focus({preventScroll:true});
+        });
+      }catch(e){panneau.textContent=e.message==="Not Found"||e.message==="Method Not Allowed"?"Cet onglet utilise un ancien serveur. Rouvrez Axone avec Demarrer-Axone.cmd pour découvrir les questions de cette séance.":e.message;}finally{explorer.disabled=false;}
+    });
     const boutonImport=bouton("Importer la sélection",async()=>{boutonImport.disabled=true;try{await api("importer",s);mode("locale");}finally{boutonImport.disabled=false;}});
+    preview.append(explorer,panneau,retour);
     boutonImport.className="primary";preview.append(boutonImport);
   }
   await choisir(0);
@@ -111,9 +128,12 @@ async function locale(){
   for(const s of data.sources){
     const card=element("section"),actions=element("div");actions.className="actions";
     const path="../laboratoire.html#laboratoire/eeg/source/"+s.id;
+    const question=sessionStorage.getItem("axone-question-"+s.id);
+    if(["tiny","evoque","motif"].includes(question))actions.append(lien("Reprendre ma question",path+"/"+question));
     actions.append(lien("Ouvrir dans Mesures",path),lien("Préparer un protocole classique",path+"/protocole"));
+    if(s.id.startsWith("acq-"))actions.append(lien("Configurer la comparaison avec Tiny",path+"/tiny"));
     card.append(element("h3",s.titre),element("p",s.participant+" · "+s.canaux.length+" voies · "+s.fs+" Hz"),
-      element("p","Signal lisible · "+s.evenements+" marqueurs · "+s.positions+" positions connues · "+(s.tiny?"Tiny préparé":"Tiny non préparé")),actions);
+      element("p","Signal lisible · "+s.evenements+" marqueurs · "+s.positions+" positions connues · "+(s.tiny?"Tiny préparé":"Compatibilité Tiny à vérifier dans le protocole")),actions);
     if(s.provenance)card.append(element("small",s.provenance.catalogue+" · "+s.provenance.version+" · "+(s.provenance.licence||"Licence à vérifier")));
     $("disque").append(card);
   }
@@ -152,3 +172,5 @@ $("envoyer").onsubmit=agir(async e=>{
   }finally{button.disabled=false;}
 });
 mode("recherche");
+const etudeInitiale=new URLSearchParams(location.search).get("etude");
+if(/^(on|nm)\d{6}$/.test(etudeInitiale||""))agir(ouvrir)(etudeInitiale);

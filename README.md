@@ -7,7 +7,7 @@ Axone réunit un établi NEURON pour simuler une cellule et un atelier EEG pour 
 | Depuis l’interface | Ce que vous pouvez faire |
 |---|---|
 | Laboratoire → Bibliothèque scientifique · NEMAR | Rechercher une étude en français, lire la notice, choisir une acquisition et conserver une copie vérifiée sur le PC. |
-| Laboratoire → Atelier EEG humain → Mesures | Lire les voies, annoter un passage et configurer l’un des sept instruments classiques. |
+| Laboratoire → Atelier EEG humain → Mesures | Lire les voies, annoter un passage et configurer les instruments classiques, y compris la recherche de passages ressemblants. |
 | Laboratoire → Modèle ou instrument | Explorer une morphologie, placer des sondes et piloter une simulation NEURON. |
 | Expériences · Cahier de recherche | Retrouver les paramètres, relire les résultats et préparer une nouvelle version. |
 
@@ -37,7 +37,7 @@ Double-cliquez sur **Demarrer-Axone.cmd** dans Windows. Sous Linux, lancez le se
 
 **Première visite** · Choisissez **Bibliothèque scientifique · NEMAR**, saisissez **vision**, puis **Rechercher**. Ouvrez la fiche et choisissez un participant. Le volume annoncé près du bouton d’import correspond à cette sélection. L’onglet **Sur mon PC** donne ensuite accès à la lecture hors ligne. [Guide avec les étapes et les unités](docs/guide-eeg.fr.md)
 
-**Tiny en option** · La comparaison EEG simple/Tiny du jeu MNE Sample dispose de son propre Python. Son installation se fait par `bash eeg/installer.sh`. Le protocole historique et ses scores sont consultables dans les rapports. [Audit du tutoriel](docs/audit-meta.html) · [Exemple Son ou image](docs/son-ou-image.html)
+**Que puis-je tester avec cette étude ?** Ce bouton lit les annotations de la séance sélectionnée avant import. Il affiche les codes, leurs effectifs et les légendes documentées. Après import, vous pouvez comparer deux conditions, rechercher un passage ressemblant ou tester Tiny. La comparaison EEG simple/Tiny utilise un environnement Python indépendant, installé avec `bash eeg/installer.sh`. [Guide du parcours](docs/guide-eeg.fr.md) · [Audit du tutoriel historique](docs/audit-meta.html)
 
 **Licence** · Le code original d’Axone est publié sous MIT. Les données, poids et composants tiers gardent leurs conditions respectives. [Licence MIT](LICENSE) · [Crédits et conditions par ressource](THIRD_PARTY.md)
 

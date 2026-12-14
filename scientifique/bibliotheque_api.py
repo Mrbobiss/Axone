@@ -15,6 +15,7 @@ from starlette.concurrency import run_in_threadpool
 
 import bibliotheque_eeg as bib
 import catalogue_nemar as nemar
+import questions_etude
 from eeg_api import origine
 from eeg_service import read
 
@@ -35,6 +36,16 @@ class Selection(BaseModel):
     etude: str
     version: str
     passage: str
+
+
+@router.post("/questions")
+def questions(s: Selection, request:Request):
+    origine(request)
+    plan=service(bib.plan_nemar,s.etude,s.version,s.passage)
+    service(bib.verifier_reserve,plan)
+    ident="acq-"+bib.ident_nemar(plan)
+    return dict(service(questions_etude.distant,plan),ident=ident,
+                locale=(bib.SOURCES/ident/"manifest.json").is_file())
 
 
 class Fichier(BaseModel):

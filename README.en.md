@@ -7,7 +7,7 @@ Axone is a local research workbench for two kinds of questions. How does a simul
 | Workspace | What you can do |
 |---|---|
 | **Laboratoire → Bibliothèque scientifique · NEMAR** | Search a study, read its description, select a recording and keep a verified local copy. |
-| **Atelier EEG humain → Mesures** | Inspect traces, compare electrodes, annotate an interval and configure seven classical instruments. |
+| **Atelier EEG humain → Mesures** | Inspect traces, compare electrodes, annotate an interval and configure classical instruments, including waveform similarity search. |
 | **Laboratoire → Modèle ou instrument** | Open a morphology, place probes and control a NEURON simulation. |
 | **Expériences** and **Cahier de recherche** | Reopen an experiment, inspect its settings, follow an observation back to the signal or create a new protocol. |
 
@@ -41,7 +41,7 @@ Choose **Bibliothèque scientifique · NEMAR**, type **vision**, and press **Rec
 
 ## Optional Tiny workflow
 
-Run `bash eeg/installer.sh` to install the separate CPU environment for Tiny. The decoding demonstration uses MNE Sample. Its five-fold tutorial score and its chronological blocked protocol are archived separately. Imported generic recordings use the classical workshop. [Tutorial audit, in French](docs/audit-meta.html) · [Meta notebook at the audited revision](https://github.com/facebookresearch/universal-brain/blob/8bb91c7dfe6336eb3839436aee4568d4b9bad0ed/tutorials/eeg_meg_decoding.ipynb)
+Run `bash eeg/installer.sh` to install the separate CPU environment for Tiny. On a study page, **Que puis-je tester avec cette étude ?** reads the selected recording’s event metadata before import. Eligible imported recordings support a signal/Tiny comparison on two chosen event categories. The MNE Sample demonstration also retains its original protocols. [EEG walkthrough](docs/guide-eeg.en.md) · [Historical tutorial audit, in French](docs/audit-meta.html)
 
 ## Project layout and licensing
 

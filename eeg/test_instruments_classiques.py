@@ -52,3 +52,16 @@ class InstrumentsTest(unittest.TestCase):
         self.assertEqual(len(self.mesure("artefacts",canaux=[2])["signalements"]),10)
         self.m["mm"][1]=None
         with self.assertRaises(ValueError):self.mesure("topographie",canaux=[0,1,2])
+
+    def test_motif_exclut_reference_et_annotations(self):
+        rng=np.random.default_rng(42)
+        self.data[:,0]=rng.normal(size=2000)
+        self.data[400:440,0]=2*self.data[:40,0]+17
+        self.data[800:840,0]=self.data[:40,0]
+        np.save(self.folder/"signal.npy",self.data)
+        bad=np.zeros(2000,dtype=bool);bad[825]=True
+        np.save(self.folder/"invalides.npy",bad)
+        r=self.mesure("motif",debut=0,fin=.2,recherche_debut=0,recherche_fin=5)
+        self.assertEqual(r["passages"][0]["debut"],400)
+        self.assertAlmostEqual(r["passages"][0]["coefficient"],1.)
+        self.assertTrue(all(p["debut"]>=40 and not p["debut"]<=825<p["fin"] for p in r["passages"]))

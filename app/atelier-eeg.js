@@ -29,11 +29,23 @@ function settings(){
   for(const id of ["debut","fin","question","temoin"])$(id).disabled=computing||!!origin&&$("factor").value!==({debut:"fenetre",fin:"fenetre",question:"question",temoin:"temoin"})[id];
   $("factor-label").hidden=!origin;$("factor").disabled=computing;$("source").disabled=computing||!!origin;
   $("run").disabled=computing||!m||m.tiny===false;$("new").disabled=computing;$("hyp").disabled=computing;
-  if(m?.tiny===false)$("param").textContent="Cette séance utilise les instruments classiques accessibles dans Mesures. Tiny n’a pas été préparé.";
+  if(m?.decodage){
+    const manque=selected.filter(i=>!m.mm[i]).length;
+    const raison=m.fs<=150?"La fréquence d’acquisition doit dépasser 150 Hz.":
+      m.decodage.length<2?"Il faut deux catégories d’au moins cinq événements chacune.":
+      $("cible-a").value===$("cible-b").value?"Choisissez deux marqueurs différents.":
+      !selected.length?"Choisissez des voies d’analyse dans Mesures.":
+      manque&&!$("montage-standard").checked?manque+" voie(s) sans position. Décochez-les dans Mesures ou autorisez un montage standard.":"";
+    $("run").disabled=computing||!!raison;
+    $("param").textContent=raison||selected.length+" voies. Les deux méthodes seront testées sur les mêmes cinq blocs chronologiques de cette séance. Chaque bloc doit contenir les deux conditions après exclusions.";
+    for(const id of ["cible-a","cible-b"])$(id).disabled=computing||!!origin&&$("factor").value!=="question";
+    $("montage-standard").disabled=computing||!!origin;
+  }else if(m?.tiny===false)$("param").textContent="Cette séance utilise les instruments classiques accessibles dans Mesures.";
   for(const item of document.querySelectorAll("#groups button,#channels input"))item.disabled=computing||lockChannels();
 }
 function restore(c){
   $("debut").value=c.fenetre[0];$("fin").value=c.fenetre[1];$("question").value=c.question;$("temoin").checked=c.temoin;
+  if(c.codes){$("cible-a").value=c.codes[0];$("cible-b").value=c.codes[1];$("montage-standard").checked=!!c.montage_standard;}
   viewer.setSelection(c.canaux);settings();
 }
 async function loadSource(id){
@@ -42,6 +54,14 @@ async function loadSource(id){
   const [meta,skin]=await Promise.all([api("source/"+id+"/manifest"),api("source/"+id+"/tete")]);if(version!==loadVersion)return;
   instruments?.fermer();viewer?.dispose();m=meta;$("source").value=id;
   $("question").replaceChildren(...Object.entries(m.questions).map(([k,q])=>new Option(q.titre,k)));
+  $("cibles-importees").hidden=!m.decodage;$("montage-standard").checked=false;
+  $("duree-tiny").textContent="Temps relatif au marqueur · de 100 à "+(m.decodage?"1 000":"500")+" ms. Tiny reçoit des tranches de 500 ms complétées par des zéros si nécessaire.";
+  if(m.decodage){
+    $("question").add(new Option("Comparer deux marqueurs","marqueurs"));
+    for(const id of ["cible-a","cible-b"]){$(id).replaceChildren(...m.decodage.map(c=>new Option(c.nom+" · "+c.effectif+" événements",c.id)));$(id).onchange=settings;}
+    if(m.decodage.length>1)$("cible-b").selectedIndex=1;
+    $("montage-standard").onchange=settings;
+  }
   viewer=mesures(m,skin,ids=>{selected=ids;settings();},()=>computing||lockChannels(),say);
   instruments=classiques(m,viewer);
   $("head").hidden=!m.mm.some(Boolean);
@@ -98,7 +118,9 @@ async function run(mode){
     fenetre:[Number($("debut").value),Number($("fin").value)],canaux:selected,temoin:$("temoin").checked}:null;
   if(config&&config.hypothese.length<6){$("hyp").focus();throw Error("Écrivez d’abord une hypothèse (au moins six caractères).");}
   if(config&&!selected.length)throw Error("Sélectionnez au moins une électrode dans Mesures.");
-  if(origin&&config&&["fenetre","canaux","question","temoin"].every(k=>JSON.stringify(config[k])===JSON.stringify(origin.config[k])))throw Error("Modifiez le facteur choisi avant de lancer la copie.");
+  if(config&&m.decodage){config.codes=[+$("cible-a").value,+$("cible-b").value].sort((a,b)=>a-b);
+    config.version_source=m.description_sha256;config.montage_standard=$("montage-standard").checked;}
+  if(origin&&config&&["fenetre","canaux","question","temoin","codes"].every(k=>JSON.stringify(config[k])===JSON.stringify(origin.config[k])))throw Error("Modifiez le facteur choisi avant de lancer la copie.");
   computing=true;settings();$("index").disabled=true;
   try{
     const reply=await api("calcul",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mode,config,parent:origin?.id||""})});
@@ -158,7 +180,13 @@ async function init(){
     const item=await r.json();await loadSource(item.source);await instruments.restaurer(item);
   }else if(state.sources.length){
     await loadSource(params.get("source")||$("source").value);
-    if(params.has("protocole"))instruments.ouvrir();
+    const outil=params.get("outil");
+    if(outil==="tiny"){
+      tab("protocole");
+      $("hyp").placeholder="Par exemple : Tiny distinguera mieux les deux codes que l’EEG simple.";
+      $("hyp").focus();
+    }else if(["evoque","motif"].includes(outil))instruments.proposer(outil);
+    else if(params.has("protocole")||outil==="protocole")instruments.ouvrir();
   }else say("Importez une séance dans la bibliothèque ou préparez le jeu de développement.");
   const id=params.get("experience");
   if(id)await openResult(id);

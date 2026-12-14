@@ -100,10 +100,13 @@ def plan_nemar(ident, version, passage):
     return plan
 
 
+def ident_nemar(plan):
+    return hashlib.sha256(json.dumps([plan["etude"],plan["version"],plan["passage"]]).encode()).hexdigest()[:32]
+
+
 def creer(plan):
     verifier_reserve(plan)
-    ident=(hashlib.sha256(json.dumps([plan["etude"],plan["version"],plan["passage"]]).encode()).hexdigest()[:32]
-           if plan["catalogue"]=="NEMAR" else uuid.uuid4().hex)
+    ident=ident_nemar(plan) if plan["catalogue"]=="NEMAR" else uuid.uuid4().hex
     folder=IMPORTS/ident
     folder.mkdir(parents=True,exist_ok=True)
     with exclusif(folder/"preparer.lock"):

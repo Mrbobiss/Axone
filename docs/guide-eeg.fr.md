@@ -12,6 +12,12 @@
 
 ## Du signal au protocole
 
+Sur la fiche NEMAR, **Que puis-je tester avec cette étude ?** compte les événements horodatés du passage et lit les légendes BIDS applicables. Un code sans légende reste une étiquette à vérifier. **Choisir cette question** prépare la suite du parcours. Cliquez séparément sur **Importer la sélection**, puis sur **Sur mon PC → Reprendre ma question**. Pour une séance déjà présente, **Ouvrir les réglages** mène directement à l’atelier.
+
+Pour tester Tiny, sélectionnez deux marqueurs répétés, les voies et une fenêtre de 100 à 1 000 ms sur un import. Chaque méthode reçoit les mêmes essais et le même classifieur. Le test utilise tour à tour chacun des cinq blocs chronologiques de cette séance, et chaque bloc doit contenir les deux catégories retenues. Un témoin mélange les étiquettes dans chaque bloc. Le bouton **Lancer les deux décodeurs** déclenche le calcul local. Une différence de score porte sur cette séance. Une généralisation à une autre personne demande une évaluation indépendante.
+
+Le filtre de ce protocole requiert une fréquence supérieure à 150 Hz. Si des voies manquent de positions, décochez-les ou autorisez explicitement une estimation par le montage standard. Les voies estimées sont consignées dans le résultat. La recherche **Passages ressemblants** utilise la corrélation des courbes et fonctionne sans Tiny ni marqueurs. Choisissez un passage de référence, une zone à explorer et les voies. Chaque résultat renvoie à son instant dans le signal. Une ressemblance peut aussi provenir d’un artefact.
+
 **Sur mon PC → Ouvrir dans Mesures** ouvre la séance. La vue individuelle suit une voie. La vue multicanal aligne les voies sur la même échelle de temps, avec un curseur commun et les marqueurs fournis par l’acquisition. Une sélection sur la tête sert à comparer les courbes. Les voies de calcul se choisissent dans le protocole. Une surface ou une position d’électrode absente est signalée.
 
 Un **µV** est un millionième de volt. La tension dépend de la référence d’enregistrement. Un **échantillon** est une mesure à un instant donné. À **200 Hz**, il y a 200 échantillons par seconde, soit un pas de **5 ms**. Le gain vertical règle l’échelle de lecture et la vitesse contrôle le défilement. Les marqueurs indiquent les temps consignés par le système d’acquisition, avec la précision et la latence de ce système.
