@@ -6,7 +6,7 @@ Axone réunit un établi NEURON pour simuler une cellule et un atelier EEG pour 
 
 | Depuis l’interface | Ce que vous pouvez faire |
 |---|---|
-| Laboratoire → Bibliothèque scientifique · NEMAR | Rechercher une étude en français, lire la notice, choisir une acquisition et conserver une copie vérifiée sur le PC. |
+| Laboratoire → Bibliothèque scientifique · Études EEG | Rechercher des enregistrements dans NEMAR, Zenodo et les dépôts indexés par DataCite, puis ouvrir une séance locale. |
 | Laboratoire → Atelier EEG humain → Mesures | Lire les voies, annoter un passage et configurer les instruments classiques, y compris la recherche de passages ressemblants. |
 | Laboratoire → Modèle ou instrument | Explorer une morphologie, placer des sondes et piloter une simulation NEURON. |
 | Expériences · Cahier de recherche | Retrouver les paramètres, relire les résultats et préparer une nouvelle version. |
@@ -35,7 +35,7 @@ Double-cliquez sur **Demarrer-Axone.cmd** dans Windows. Sous Linux, lancez le se
 ~/.venvs/axone-neuron/bin/python -m uvicorn serveur3d:app --app-dir scientifique --host 127.0.0.1 --port 8766 --ws-max-size 2200000
 ```
 
-**Première visite** · Choisissez **Bibliothèque scientifique · NEMAR**, saisissez **vision**, puis **Rechercher**. Ouvrez la fiche et choisissez un participant. Le volume annoncé près du bouton d’import correspond à cette sélection. L’onglet **Sur mon PC** donne ensuite accès à la lecture hors ligne. [Guide avec les étapes et les unités](docs/guide-eeg.fr.md)
+**Première visite** · Axone ouvre la bibliothèque. Saisissez **vision**, puis **Rechercher**. NEMAR permet de choisir et d’importer une séance sur place. Les autres notices ouvrent le dépôt d’origine. Pour poser votre propre question sur un enregistrement local, ouvrez **Sur mon PC → Préparer mon expérience**. Le menu **Modèle ou instrument** donne accès aux simulations. [Guide avec les étapes et les unités](docs/guide-eeg.fr.md)
 
 **Que puis-je tester avec cette étude ?** Ce bouton lit les annotations de la séance sélectionnée avant import. Il affiche les codes, leurs effectifs et les légendes documentées. Après import, vous pouvez comparer deux conditions, rechercher un passage ressemblant ou tester Tiny. La comparaison EEG simple/Tiny utilise un environnement Python indépendant, installé avec `bash eeg/installer.sh`. [Guide du parcours](docs/guide-eeg.fr.md) · [Audit du tutoriel historique](docs/audit-meta.html)
 

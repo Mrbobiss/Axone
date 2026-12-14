@@ -4,13 +4,15 @@
 
 ## Trouver une acquisition
 
-1. Dans **Laboratoire → Modèle ou instrument**, choisissez **Bibliothèque scientifique · NEMAR**. Tapez *audition*. Dépliez **Termes transmis au catalogue** pour examiner ou corriger les mots associés. Un identifiant NEMAR ouvre directement la fiche.
-2. Cliquez sur **Consulter l’étude**, puis **Lire la notice en français**. La traduction automatique s’effectue sur le PC. Vérifiez la consigne expérimentale dans le texte original. Les champs inconnus portent la mention *À vérifier*.
+1. À l’accueil, tapez *audition* puis **Rechercher**. Axone interroge NEMAR, Zenodo et l’index DataCite. **Sources et mots-clés** permet de choisir un dépôt ou de modifier les traductions. L’index inclut entre autres OpenNeuro, Figshare et Dryad. Deux notices au même DOI et les versions identifiables d’une étude NEMAR, OpenNeuro ou Figshare sont regroupées. Le compteur porte sur les notices chargées. Des études publiées sous plusieurs identifiants peuvent apparaître plusieurs fois.
+2. Cliquez sur **Consulter l’étude**. Une notice externe ouvre la fiche du dépôt, où les auteurs indiquent les fichiers et leurs conditions d’accès. Après téléchargement, cliquez sur **Importer mes fichiers** pour récupérer les formats pris en charge. Pour NEMAR, ouvrez la fiche de la séance et cliquez sur **Lire la notice en français**. Un identifiant NEMAR saisi dans la recherche ouvre directement cette fiche.
 3. Choisissez le participant, la séance, la tâche et l’enregistrement. Dépliez la liste des fichiers pour comparer la taille de la sélection à celle de l’étude. L’aperçu distant lit quelques secondes de la première voie pour les fichiers BrainVision compatibles avec la lecture partielle.
 4. Cliquez sur **Importer la sélection**. **Sur mon PC** affiche la progression et propose **Interrompre** ou **Reprendre**. La séance devient disponible après vérification des originaux et indexation. En cas de disque plein, libérez de la place pour les originaux et l’index, puis reprenez.
 5. Pour vos propres données, **Importer un fichier** accepte FIF, EDF, BDF, BrainVision et EEGLAB. Joignez les compagnons du signal ou sélectionnez tout le dossier BIDS. Un signal sans événements reste exploitable pour un spectre. La topographie demande des positions connues.
 
 ## Du signal au protocole
+
+Dans **Sur mon PC → Préparer mon expérience**, choisissez une mesure, une comparaison entre conditions, un motif ou un décodage avec Tiny. **Ouvrir les réglages** mène au protocole de cette séance. Formulez votre hypothèse, choisissez la période et les électrodes. Pour les instruments classiques, **Enregistrer le brouillon** conserve le projet dans **Expériences**. **Vérifier le protocole** précède le lancement manuel. Depuis **Expériences → Préparer une expérience EEG**, vous retrouvez le même choix de séances.
 
 Sur la fiche NEMAR, **Que puis-je tester avec cette étude ?** compte les événements horodatés du passage et lit les légendes BIDS applicables. Un code sans légende reste une étiquette à vérifier. **Choisir cette question** prépare la suite du parcours. Cliquez séparément sur **Importer la sélection**, puis sur **Sur mon PC → Reprendre ma question**. Pour une séance déjà présente, **Ouvrir les réglages** mène directement à l’atelier.
 

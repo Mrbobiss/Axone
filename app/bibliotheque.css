@@ -4,6 +4,10 @@ main{max-width:1180px;margin:auto}#modes{margin:12px 0}#modes button[aria-presse
 .questions-etude h4{margin:0}.questions-etude p{margin:6px 0 10px}.questions-etude details{margin:10px 0}
 .questions-etude table{width:100%;text-align:left}.questions-etude th,.questions-etude td{padding:5px}
 form,.choix-passage{display:grid;gap:12px}form{max-width:760px}form button{justify-self:start}
+.recherche-ligne{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.recherche-ligne input{flex:1 1 200px;min-width:0}#chercher details[open]>*:not(summary){margin-top:10px}
+#suite{margin:12px 0}#disque details{margin:12px 0}#disque details label{max-width:32rem;margin:10px 0}
+#resultats article{overflow-wrap:anywhere}#notice{scroll-margin:12px}
 #statut{min-height:1.4em;color:var(--green)}#resultats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr));gap:10px}
 #resultats article{margin:0 0 8px}#resultats h3{margin:0 0 8px;font-size:17px}
 #notice p{white-space:pre-line}#notice pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:22rem;overflow:auto}

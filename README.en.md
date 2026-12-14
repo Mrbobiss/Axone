@@ -6,7 +6,7 @@ Axone is a local research workbench for two kinds of questions. How does a simul
 
 | Workspace | What you can do |
 |---|---|
-| **Laboratoire → Bibliothèque scientifique · NEMAR** | Search a study, read its description, select a recording and keep a verified local copy. |
+| **Laboratoire → Bibliothèque scientifique · Études EEG** | Search NEMAR, Zenodo and repositories indexed by DataCite, then open a local recording. |
 | **Atelier EEG humain → Mesures** | Inspect traces, compare electrodes, annotate an interval and configure classical instruments, including waveform similarity search. |
 | **Laboratoire → Modèle ou instrument** | Open a morphology, place probes and control a NEURON simulation. |
 | **Expériences** and **Cahier de recherche** | Reopen an experiment, inspect its settings, follow an observation back to the signal or create a new protocol. |
@@ -37,7 +37,7 @@ On Windows, double-click **Demarrer-Axone.cmd**. On Linux, run the command below
 
 ## First visit
 
-Choose **Bibliothèque scientifique · NEMAR**, type **vision**, and press **Rechercher**. Select a study and participant to see the file list and transfer size. After an import, open **Sur mon PC → Ouvrir dans Mesures**. You can inspect the signal before defining a hypothesis or launching an analysis. [Walkthrough and instrument reference](docs/guide-eeg.en.md)
+Axone opens the study library. Enter **vision** and press **Rechercher**. Select a session for direct import from NEMAR or open the original repository for other records. Choose **Sur mon PC → Préparer mon expérience** to ask your own question about a local recording. **Modèle ou instrument** opens the simulation tools. [Walkthrough and instrument reference](docs/guide-eeg.en.md)
 
 ## Optional Tiny workflow
 

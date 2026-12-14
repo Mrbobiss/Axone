@@ -4,13 +4,15 @@
 
 ## Choose a recording
 
-1. In **Laboratoire → Modèle ou instrument**, choose **Bibliothèque scientifique · NEMAR**. Enter *audition*. **Termes transmis au catalogue** shows the expanded search terms and lets you edit them. A NEMAR ID opens a study directly.
-2. **Consulter l’étude** opens the study. **Lire la notice en français** translates the description locally. Consult the authors’ original instructions to interpret the experiment. *À vérifier* flags an unknown field.
+1. Enter *audition* on the home screen and press **Rechercher**. Axone searches NEMAR, Zenodo and the DataCite index. **Sources et mots-clés** lets you choose a repository or edit the translations. The index covers repositories including OpenNeuro, Figshare and Dryad. Shared DOIs and recognized NEMAR, OpenNeuro and Figshare versions are grouped. The count covers loaded records. A study published under unrelated identifiers can appear more than once.
+2. Open **Consulter l’étude**. An external record links to the repository where authors list files and access conditions. Once downloaded, use **Importer mes fichiers** for supported file formats. For NEMAR, open the session record and use **Lire la notice en français** to translate the description locally. Entering a NEMAR identifier opens its record directly.
 3. Select participant, session, task and recording. Expand the list to see required files and compare transfer size with the full study. A remote preview is available for compatible BrainVision recordings when the server supports range reads.
 4. **Importer la sélection** starts a background transfer. **Sur mon PC** shows progress and offers interrupt/resume. A recording becomes available after file verification and indexing. Allow disk space for both originals and a local signal index.
 5. **Importer un fichier** accepts FIF, EDF, BDF, BrainVision and EEGLAB. Include companion files or choose a BIDS folder. A recording without events still supports a spectrum. Scalp maps require usable electrode positions.
 
 ## Inspect, annotate and measure
+
+Choose **Sur mon PC → Préparer mon expérience** on a local recording. Select a measurement, condition comparison, waveform search or Tiny decoding, then **Ouvrir les réglages**. Write down the hypothesis, time window and electrodes. For classical instruments, **Enregistrer le brouillon** saves the draft to **Expériences**. **Vérifier le protocole** checks the inputs before a manual launch. **Expériences → Préparer une expérience EEG** takes you to the same recording chooser.
 
 On the NEMAR study page, **Que puis-je tester avec cette étude ?** counts timed events and reads the applicable BIDS labels for the selected recording. Unexplained codes remain unnamed. Choose a question, explicitly import the recording and select **Sur mon PC → Reprendre ma question**. Already imported recordings open directly in the settings.
 

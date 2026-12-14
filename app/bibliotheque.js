@@ -1,4 +1,5 @@
 import {questionsEtude} from "./questions-etude.js";
+import {chercherDepot, depots, regrouper} from "./catalogues-eeg.js";
 const $=id=>document.getElementById(id);
 const element=(tag,texte)=>{const n=document.createElement(tag);if(texte!=null)n.textContent=texte;return n;};
 const statut=t=>$("statut").textContent=t;
@@ -8,6 +9,7 @@ const lien=(texte,href)=>{const a=element("a",texte);a.href=href;a.target="_top"
 const inconnu="À vérifier";
 const taille=n=>Number.isFinite(n)?new Intl.NumberFormat("fr-FR",{maximumFractionDigits:1}).format(n/1048576)+" Mio":inconnu;
 const champ=(titre,control)=>{const l=element("label",titre);l.append(control);return l;};
+for(const [id,[nom]] of Object.entries(depots))$("catalogue").add(new Option(nom,id));
 async function api(path,body,options={}){
   const res=await fetch("/api/bibliotheque/"+path,body?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body),...options}:options);
   const data=await res.json().catch(()=>({}));
@@ -20,7 +22,7 @@ $("mots").oninput=()=>{
   const text=$("mots").value.trim(), mots=Object.entries(lexique).filter(([k])=>text.toLowerCase().includes(k)).flatMap(([,v])=>v);
   $("termes").value=[...new Set([text,...mots])].filter(Boolean).join("\n");
 };
-let onglet="recherche",generation=0,selectionVersion=0,timer;
+let onglet="recherche",generation=0,selectionVersion=0,timer,recherche;
 function mode(nom){
   onglet=nom;generation++;clearTimeout(timer);statut("");
   if(nom==="recherche")$("notice").hidden=true;
@@ -29,17 +31,87 @@ function mode(nom){
   if(nom==="locale")agir(locale)();
 }
 $("modes").onclick=e=>{if(e.target.dataset.mode)mode(e.target.dataset.mode);};
+const nomSource=id=>depots[id]?.[0]||({index:"DataCite",nemar:"NEMAR",zenodo:"Zenodo"})[id];
+function reference(r){
+  const a=element("a","Ouvrir la fiche sur "+r.depot+(r.annee?" ("+r.annee+")":""));
+  a.href="https://doi.org/"+r.doi;a.target="_blank";a.rel="noopener noreferrer";return a;
+}
+function ficheExterne(g){
+  ++generation;
+  const box=$("notice"),notices=[...g.notices.values()];
+  box.replaceChildren(element("h2",g.nom),element("p","Consultez les participants, la tâche, la licence et les fichiers dans la notice du dépôt."));
+  const version=element("select"),origine=element("p");
+  notices.forEach((r,i)=>version.add(new Option(r.depot+" · "+r.doi,i)));
+  const selection=()=>notices[version.selectedIndex];
+  const afficherVersion=()=>{const r=selection();origine.replaceChildren(reference(r),element("small"," · "+r.doi));};
+  if(notices.length>1)box.append(champ("Fiche et version à consulter",version));
+  version.onchange=afficherVersion;afficherVersion();box.append(origine);
+  if(g.nemar)box.append(bouton("Choisir une séance dans NEMAR",()=>ouvrir(g.nemar)));
+  else if(g.miroir)box.append(bouton("Vérifier la disponibilité dans NEMAR",()=>ouvrir(g.miroir)));
+  if(g.nemar||g.miroir)box.append(element("small","Vérifiez la version indiquée dans NEMAR avant l’import."));
+  box.append(element("p","Si vous avez téléchargé un enregistrement EEG, vous pouvez ouvrir ses fichiers dans Axone."),
+    bouton("Importer mes fichiers",()=>{mode("fichier");$("provenance").value=selection().doi;}));
+  box.hidden=false;statut("");box.scrollIntoView({block:"start"});
+}
+function afficherRecherche(s){
+  if(s!==recherche)return;
+  const groupes=regrouper(s.sources.map(x=>x.lignes));
+  const attente=s.sources.filter(x=>x.chargement),erreurs=s.sources.filter(x=>x.erreur);
+  const etat=$("etat-sources");
+  etat.hidden=false;
+  etat.textContent=[groupes.length+" notice(s) distincte(s) chargée(s).",
+    attente.length?"Recherche en cours · "+attente.map(x=>nomSource(x.id)).join(", "):"",
+    ...erreurs.map(x=>nomSource(x.id)+" · "+x.erreur)].filter(Boolean).join(" ");
+  const cartes=groupes.slice(0,s.limite).map(g=>{
+    const card=element("article");
+    card.append(element("h3",g.nom),element("p",[...g.depots].join(" · ")+(g.nemar?" · import intégré":"")),
+      bouton("Consulter l’étude",()=>g.nemar&&!g.notices.size?ouvrir(g.nemar):ficheExterne(g)));
+    return card;
+  });
+  $("resultats").replaceChildren(...cartes);
+  const suite=$("suite");suite.replaceChildren();
+  if(groupes.length>s.limite)suite.append(bouton("Afficher davantage d’études",()=>{s.limite+=12;afficherRecherche(s);}));
+  else if(s.sources.some(x=>x.suite&&!x.erreur&&!x.chargement))suite.append(bouton("Chercher la page suivante",()=>{
+    s.limite+=12;return chargerSources(s,s.sources.filter(x=>x.suite&&!x.erreur&&!x.chargement));
+  }));
+  if(erreurs.length)suite.append(bouton("Réessayer les sources indisponibles",()=>chargerSources(s,erreurs)));
+}
+async function chargerSources(s,sources){
+  await Promise.all(sources.map(async x=>{
+    if(x.chargement)return;
+    x.chargement=true;x.erreur="";afficherRecherche(s);
+    const controle=new AbortController();x.controle=controle;
+    const delai=setTimeout(()=>controle.abort(),x.id==="nemar"?90000:35000);
+    try{
+      if(x.id==="nemar"){
+        const rows=await api("recherche?"+new URLSearchParams({termes:s.mots.join("|"),eeg:s.scalp}),null,{signal:controle.signal});
+        x.lignes=rows.map(r=>({...r,cle:r.id,depot:"NEMAR"}));x.suite=false;
+      }else{
+        const page=await chercherDepot(x.id,s.mots,s.scalp,x.page,controle.signal);
+        x.lignes.push(...page.lignes);x.suite=page.suite;x.page++;
+      }
+    }catch(e){x.erreur=e.name==="AbortError"?"délai dépassé":e.message==="Failed to fetch"?"connexion indisponible":e.message;}
+    finally{clearTimeout(delai);x.chargement=false;afficherRecherche(s);}
+  }));
+}
 $("chercher").onsubmit=agir(async e=>{
-  e.preventDefault();const token=++generation;
-  $("notice").hidden=true;$("resultats").replaceChildren();statut("Recherche dans NEMAR…");
-  const mots=$("termes").value.trim().split(/\n+/).map(s=>s.trim()).filter(Boolean).slice(0,5);
-  const rows=await api("recherche?"+new URLSearchParams({termes:mots.join("|"),eeg:$("eeg").checked}));
-  if(token!==generation)return;
-  statut(rows.length+" étude(s) proposée(s).");
-  for(const r of rows){
-    const card=element("article");card.append(element("h3",r.nom),element("p",r.id+" · "+(r.modalites||inconnu)),bouton("Consulter l’étude",()=>ouvrir(r.id)));$("resultats").append(card);
+  e.preventDefault();++generation;
+  for(const x of recherche?.sources||[])x.controle?.abort();
+  recherche=null;$("notice").hidden=true;$("etat-sources").hidden=true;
+  $("resultats").replaceChildren();$("suite").replaceChildren();statut("");
+  const saisie=$("mots").value.trim(), id=/^(?:https:\/\/(?:www\.)?nemar\.org\/dataset\/)?((?:on|nm)\d{6})\/?$/i.exec(saisie);
+  if(id){await ouvrir(id[1].toLowerCase());return;}
+  const ouvert=/^(ds\d{6})$/i.exec(saisie);
+  if(ouvert){
+    const ds=ouvert[1].toLowerCase(),a=element("a","Voir "+ds+" sur OpenNeuro");
+    a.href="https://openneuro.org/datasets/"+ds;a.target="_blank";a.rel="noopener noreferrer";
+    $("resultats").append(a,bouton("Chercher la séance dans NEMAR",()=>ouvrir("on"+ds.slice(2))));return;
   }
-  if(rows.length===1)await ouvrir(rows[0].id);
+  const mots=$("termes").value.trim().split(/\n+/).map(t=>t.trim().slice(0,160)).filter(Boolean).slice(0,5);
+  const perimetre=$("catalogue").value;
+  const ids=perimetre==="toutes"?["nemar","index","zenodo"]:[perimetre];
+  const s={mots,scalp:$("eeg").checked,limite:12,sources:ids.map(id=>({id,page:1,suite:false,lignes:[]}))};
+  recherche=s;await chargerSources(s,s.sources);
 });
 async function ouvrir(id){
   const token=++generation,box=$("notice");box.hidden=true;statut("Lecture de la fiche…");
@@ -130,12 +202,19 @@ async function locale(){
     const path="../laboratoire.html#laboratoire/eeg/source/"+s.id;
     const question=sessionStorage.getItem("axone-question-"+s.id);
     if(["tiny","evoque","motif"].includes(question))actions.append(lien("Reprendre ma question",path+"/"+question));
-    actions.append(lien("Ouvrir dans Mesures",path),lien("Préparer un protocole classique",path+"/protocole"));
-    if(s.id.startsWith("acq-"))actions.append(lien("Configurer la comparaison avec Tiny",path+"/tiny"));
+    actions.append(lien("Ouvrir dans Mesures",path));
+    const preparer=element("details"),objectif=element("select"),configurer=lien("Ouvrir les réglages",path+"/protocole");
+    for(const [id,titre] of [["protocole","Mesurer le signal avec un instrument de mon choix"],["evoque","Comparer les réponses à des stimulations"],["motif","Retrouver un passage ressemblant"]]){
+      if(id!=="evoque"||s.evenements>0)objectif.add(new Option(titre,id));
+    }
+    if(s.tiny||s.id==="mne-sample"||s.id.startsWith("acq-"))objectif.add(new Option("Comparer les prédictions avec et sans Tiny","tiny"));
+    objectif.onchange=()=>{configurer.href=path+"/"+objectif.value;};
+    preparer.append(element("summary","Préparer mon expérience"),champ("Qu’aimeriez-vous faire sur cette séance ?",objectif),
+      element("p","Choisissez votre objectif, puis écrivez votre hypothèse dans les réglages. Vous déciderez quand lancer le calcul."),configurer);
     card.append(element("h3",s.titre),element("p",s.participant+" · "+s.canaux.length+" voies · "+s.fs+" Hz"),
       element("p","Signal lisible · "+s.evenements+" marqueurs · "+s.positions+" positions connues · "+(s.tiny?"Tiny préparé":"Compatibilité Tiny à vérifier dans le protocole")),actions);
     if(s.provenance)card.append(element("small",s.provenance.catalogue+" · "+s.provenance.version+" · "+(s.provenance.licence||"Licence à vérifier")));
-    $("disque").append(card);
+    card.append(preparer);$("disque").append(card);
   }
   if(!data.sources.length)$("disque").textContent="Aucune séance importée.";
   for(const j of data.imports){
@@ -171,6 +250,6 @@ $("envoyer").onsubmit=agir(async e=>{
     await api("imports/"+res.id+"/reprendre",{});mode("locale");
   }finally{button.disabled=false;}
 });
-mode("recherche");
+mode(new URLSearchParams(location.search).get("vue")==="locale"?"locale":"recherche");
 const etudeInitiale=new URLSearchParams(location.search).get("etude");
 if(/^(on|nm)\d{6}$/.test(etudeInitiale||""))agir(ouvrir)(etudeInitiale);

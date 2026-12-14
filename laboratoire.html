@@ -2,17 +2,17 @@
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Axone · Laboratoire</title><link rel="icon" href="data:,"><link rel="stylesheet" href="app/laboratoire.css">
 <script type="module" src="app/navigation.js"></script></head><body>
-<header class="masthead"><a class="wordmark" href="#laboratoire"><span aria-hidden="true">Ψ</span>Axone</a>
-<nav aria-label="Navigation principale"><a href="#laboratoire">Laboratoire</a><a href="#experiences">Expériences</a><a href="#cahier">Cahier de recherche</a></nav></header>
+<header class="masthead"><a class="wordmark" href="#laboratoire/bibliotheque"><span aria-hidden="true">Ψ</span>Axone</a>
+<nav aria-label="Navigation principale"><a href="#laboratoire/bibliotheque">Laboratoire</a><a href="#experiences">Expériences</a><a href="#cahier">Cahier de recherche</a></nav></header>
 <div id="offline" hidden class="notice">Pour ouvrir les instruments et les dossiers sur ce PC, double-cliquez sur <b>Demarrer-Axone.cmd</b>, puis ouvrez le <a href="http://127.0.0.1:8766/">laboratoire local</a>.</div>
 <p id="message" role="status" hidden></p>
 <main id="lab"><div class="toolbar"><label for="model">Modèle ou instrument<select id="model"></select></label>
-<div class="session"><span>Expérience ouverte</span><strong id="active-title">Session de travail</strong></div>
+<div class="session"><span>Espace actuel</span><strong id="active-title">Session de travail</strong></div>
 <button class="primary" id="save">Enregistrer l’expérience</button></div>
 <iframe allowfullscreen id="instrument" title="Instruments du laboratoire"></iframe>
 <iframe hidden id="eeg-instrument" title="Atelier d’expérimentation EEG"></iframe></main>
 <main id="library" class="page" hidden><div class="heading"><div><h1>Expériences</h1></div>
-<label class="button">Importer une expérience<input id="import" type="file" accept=".json,application/json" hidden></label></div>
+<div class="actions"><a class="button" href="#laboratoire/bibliotheque/locale">Préparer une expérience EEG</a><label class="button">Importer une expérience<input id="import" type="file" accept=".json,application/json" hidden></label></div></div>
 <div class="split"><section><label class="search">Rechercher une expérience<input type="search" id="search" placeholder="Nom ou modèle…"></label><div id="rows"></div></section>
 <article class="detail" id="record" aria-live="polite"></article></div></main>
 <main id="book" class="page" hidden><div class="heading"><div><h1>Cahier de recherche</h1></div><button class="primary" id="new-note">Écrire une note</button></div>

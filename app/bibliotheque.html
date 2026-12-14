@@ -2,10 +2,10 @@
 <header class="intro"><h1>Bibliothèque scientifique</h1></header>
 <div class="line" id="modes" aria-label="Bibliothèque"><button data-mode="recherche" aria-pressed="true">Rechercher en ligne</button><button data-mode="locale">Sur mon PC</button><button data-mode="fichier">Importer un fichier</button></div>
 <p role="status" id="statut"></p>
-<section id="recherche"><article><h2>Découvrir une étude NEMAR</h2><form id="chercher"><label>Question, thème ou identifiant NEMAR<input type="search" id="mots" list="themes" placeholder="Par exemple, prise de décision"></label><datalist id="themes"></datalist>
-<details><summary>Termes transmis au catalogue</summary><label>Un terme ou une expression par ligne<textarea id="termes"></textarea></label></details>
-<div class="line"><label class="inline"><input type="checkbox" checked id="eeg">EEG du cuir chevelu</label><button class="primary">Rechercher</button></div></form></article>
-<div id="resultats"></div><article id="notice" hidden></article></section>
+<section id="recherche"><article><h2>Trouver une étude EEG</h2><form id="chercher"><label for="mots">Que voulez-vous étudier ?</label><div class="recherche-ligne"><input type="search" id="mots" list="themes" maxlength="160" placeholder="Par exemple, sommeil ou imagerie motrice"><button class="primary">Rechercher</button></div><datalist id="themes"></datalist>
+<details><summary>Sources et mots-clés</summary><label>Rechercher dans<select id="catalogue"><option value="toutes">Toutes les sources</option><option value="nemar">NEMAR · import intégré</option><option value="index">Tous les dépôts indexés par DataCite</option><option value="zenodo">Zenodo</option></select></label><label>Un terme ou une expression par ligne<textarea id="termes"></textarea></label>
+<label class="inline"><input type="checkbox" checked id="eeg">Chercher des EEG du cuir chevelu</label><small>Les dépôts externes sont interrogés par mots-clés. Vérifiez le type d’enregistrement et les fichiers sur la fiche.</small></details></form></article>
+<p id="etat-sources" role="status" hidden></p><div id="resultats"></div><div class="actions" id="suite"></div><article id="notice" hidden></article></section>
 <section id="locale" hidden><article><h2>Enregistrements disponibles hors ligne</h2><div id="disque"></div></article><article><h2>Imports</h2><div id="travaux"></div></article></section>
 <section id="fichier" hidden><article><h2>Importer depuis mon PC</h2><p>Choisissez un FIF, EDF, BDF, BrainVision ou EEGLAB avec ses fichiers compagnons, ou sélectionnez un dossier BIDS. Les originaux sont conservés dans le laboratoire.</p>
 <form id="envoyer"><label>Fichiers de l’enregistrement<input id="fichiers" type="file" multiple></label><label>Ou dossier BIDS<input type="file" multiple webkitdirectory id="dossier"></label>

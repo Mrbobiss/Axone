@@ -33,7 +33,7 @@ for(const [id,title] of Object.entries(models)){
 }
 $("model").append(historical);
 $("model").add(new Option("Atelier EEG humain","atelier-eeg"));
-$("model").add(new Option("Bibliothèque scientifique · NEMAR","bibliotheque"));
+$("model").add(new Option("Bibliothèque scientifique · Études EEG","bibliotheque"));
 for(const title of ["Neurone 3D avec HCN · à venir","Neurone 3D actif · à venir"]){
   const option=new Option(title,"");option.disabled=true;$("model").add(option);
 }
@@ -233,7 +233,7 @@ async function navigate(){
   const token=++generation;detailToken++;$("message").hidden=true;
   const [route,id]=location.hash.slice(1).split("/");
   const active=["experiences","cahier"].includes(route)?route:"laboratoire";
-  for(const a of document.querySelectorAll("nav a"))a.getAttribute("href")==="#"+active?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current");
+  for(const a of document.querySelectorAll("nav a"))a.hash.split("/")[0]==="#"+active?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current");
   for(const [key,section] of Object.entries({laboratoire:"lab",experiences:"library",cahier:"book"}))$(section).hidden=key!==active;
   document.title=({experiences:"Expériences",laboratoire:"Laboratoire",cahier:"Cahier de recherche"})[active]+" · Axone";
   const biblio=active==="laboratoire"&&id==="bibliotheque";
@@ -242,7 +242,7 @@ async function navigate(){
   frame.hidden=!eeg&&!biblio;$("instrument").hidden=eeg||biblio;$("save").hidden=eeg||biblio;
   if(biblio){
     const cible=location.hash.split("/")[2]||"";
-    const src="app/bibliotheque.html"+(/^(on|nm)\d{6}$/.test(cible)?"?etude="+cible:"");
+    const src="app/bibliotheque.html"+(/^(on|nm)\d{6}$/.test(cible)?"?etude="+cible:cible==="locale"?"?vue=locale":"");
     if(frame.getAttribute("src")!==src)frame.src=src;
     $("model").value="bibliotheque";$("active-title").textContent="Bibliothèque scientifique";return;
   }
@@ -262,4 +262,5 @@ async function navigate(){
   listed=[...saved,...mesures.map(c=>({id:"cls-"+c.id,title:c.titre,instrument:"Mesure EEG · "+c.instrument,status:c.etat})),...signaux.filter(n=>n.brouillon).map(ligneBrouillon),ficheEEG,...samples];
   await detail(estBrouillon(id)||listed.some(x=>x.id===id)?id:listed.some(x=>x.id===selected)?selected:listed[0].id);
 }
+if(!location.hash&&location.protocol!=="file:")history.replaceState(null,"","#laboratoire/bibliotheque");
 window.addEventListener("hashchange",()=>navigate().catch(issue));navigate().catch(issue);

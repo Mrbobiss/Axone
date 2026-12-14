@@ -115,7 +115,8 @@ export function classiques(m,viewer){
   bar.className="actions";bar.append(bouton("Enregistrer le brouillon",handle(()=>preparation("brouillon"))),bouton("Vérifier le protocole",handle(()=>preparation("verifier"))),launch);
   grid.className="classique-grille";status.setAttribute("role","status");out.className="sortie";
   choices.append(el("summary","Voies de l’analyse et conditions"),label("Voies à analyser (sélection multiple)",channels),tous,utilisables,codeLabel);
-  form.append(label("Instrument",type),help,label("Titre",title),label("Hypothèse ou objectif exploratoire",hyp),choices,decisions,plage,grid,baseLabel,bar);
+  hyp.placeholder="Par exemple : après le son, j’attends une réponse différente selon le côté stimulé.";
+  form.append(label("Ma question ou mon hypothèse",hyp),label("Instrument",type),help,label("Titre du protocole",title),choices,decisions,plage,grid,baseLabel,bar);
   form.oninput=invalider;form.onsubmit=e=>e.preventDefault();
   root.replaceChildren(form,status,out);actualiser();
   const options={responsive:true,displaylogo:false,toImageButtonOptions:{format:"png",filename:"axone-eeg"}};
