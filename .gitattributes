@@ -1,0 +1,11 @@
+# Préserver les octets couverts par le gel scientifique sur Windows et Linux.
+donnees/allen-464212183.swc -text
+donnees/*.nwb -text
+scientifique/morphologie.py -text
+validation-passive/analyse.py -text
+validation-passive/protocole.md -text
+validation-passive/resultats/*.json -text
+*.npz -text
+scientifique/demarrer-serveur.sh text eol=lf
+eeg/*.sh text eol=lf
+eeg/*.py text eol=lf

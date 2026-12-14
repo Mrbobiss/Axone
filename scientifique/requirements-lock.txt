@@ -1,0 +1,10 @@
+# Python 3.10.12, Ubuntu 22.04 (WSL 2)
+find_libpython==0.5.1
+mpmath==1.3.0
+narwhals==2.30.0
+neuron==9.0.2
+numpy==2.2.6
+packaging==26.4
+plotly==6.1.2
+scipy==1.15.3
+sympy==1.14.0

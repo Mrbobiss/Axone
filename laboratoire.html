@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Axone · Laboratoire</title><link rel="icon" href="data:,"><link rel="stylesheet" href="app/laboratoire.css">
+<script type="module" src="app/navigation.js"></script></head><body>
+<header class="masthead"><a class="wordmark" href="#laboratoire"><span aria-hidden="true">Ψ</span>Axone</a>
+<nav aria-label="Navigation principale"><a href="#laboratoire">Laboratoire</a><a href="#experiences">Expériences</a><a href="#cahier">Cahier de recherche</a></nav></header>
+<div id="offline" hidden class="notice">Pour ouvrir les instruments et les dossiers sur ce PC, double-cliquez sur <b>Demarrer-Axone.cmd</b>, puis ouvrez le <a href="http://127.0.0.1:8766/">laboratoire local</a>.</div>
+<p id="message" role="status" hidden></p>
+<main id="lab"><div class="toolbar"><label for="model">Modèle ou instrument<select id="model"></select></label>
+<div class="session"><span>Expérience ouverte</span><strong id="active-title">Session de travail</strong></div>
+<button class="primary" id="save">Enregistrer l’expérience</button></div>
+<iframe allowfullscreen id="instrument" title="Instruments du laboratoire"></iframe>
+<iframe hidden id="eeg-instrument" title="Atelier d’expérimentation EEG"></iframe></main>
+<main id="library" class="page" hidden><div class="heading"><div><h1>Expériences</h1></div>
+<label class="button">Importer une expérience<input id="import" type="file" accept=".json,application/json" hidden></label></div>
+<div class="split"><section><label class="search">Rechercher une expérience<input type="search" id="search" placeholder="Nom ou modèle…"></label><div id="rows"></div></section>
+<article class="detail" id="record" aria-live="polite"></article></div></main>
+<main id="book" class="page" hidden><div class="heading"><div><h1>Cahier de recherche</h1></div><button class="primary" id="new-note">Écrire une note</button></div>
+<section id="reader" hidden><div class="actions"><a href="#cahier">← Toutes les notes</a><a id="reader-source" target="_blank" rel="noopener">Ouvrir le document séparément ↗</a></div><iframe title="Document du cahier de recherche" id="reader-frame"></iframe></section><div id="notes" class="notes"></div><details class="resources"><summary>Fichiers de référence et ateliers historiques</summary>
+<a href="docs/cahier-des-charges.md">Cahier des charges</a><a href="AGENTS.md">Règles du projet</a>
+<a href="donnees/controle-brian2.json">Contrôle Brian2</a><a href="validation-passive/resultats/gel.json">Paramètres gelés</a>
+<a href="donnees/allen-464212183.swc">Reconstruction SWC</a><a href="donnees/allen-464212183.nwb">Enregistrement NWB</a>
+<a href="index.html">Comparateur Allen historique</a><a href="3d/classique/">Établi 3D historique</a></details></main>
+<dialog id="modal"><div class="dialoghead"><h2 id="modal-title"></h2><button id="close" aria-label="Fermer">Fermer ×</button></div><div id="dialog-body"></div></dialog>
+<script>if(location.protocol==='file:'){document.getElementById('offline').hidden=false;document.getElementById('lab').hidden=true}</script></body></html>

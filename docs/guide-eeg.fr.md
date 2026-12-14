@@ -1,0 +1,31 @@
+# Première séance dans Axone
+
+[English](guide-eeg.en.md) · [Installation](../README.md)
+
+## Trouver une acquisition
+
+1. Dans **Laboratoire → Modèle ou instrument**, choisissez **Bibliothèque scientifique · NEMAR**. Tapez *audition*. Dépliez **Termes transmis au catalogue** pour examiner ou corriger les mots associés. Un identifiant NEMAR ouvre directement la fiche.
+2. Cliquez sur **Consulter l’étude**, puis **Lire la notice en français**. La traduction automatique s’effectue sur le PC. Vérifiez la consigne expérimentale dans le texte original. Les champs inconnus portent la mention *À vérifier*.
+3. Choisissez le participant, la séance, la tâche et l’enregistrement. Dépliez la liste des fichiers pour comparer la taille de la sélection à celle de l’étude. L’aperçu distant lit quelques secondes de la première voie pour les fichiers BrainVision compatibles avec la lecture partielle.
+4. Cliquez sur **Importer la sélection**. **Sur mon PC** affiche la progression et propose **Interrompre** ou **Reprendre**. La séance devient disponible après vérification des originaux et indexation. En cas de disque plein, libérez de la place pour les originaux et l’index, puis reprenez.
+5. Pour vos propres données, **Importer un fichier** accepte FIF, EDF, BDF, BrainVision et EEGLAB. Joignez les compagnons du signal ou sélectionnez tout le dossier BIDS. Un signal sans événements reste exploitable pour un spectre. La topographie demande des positions connues.
+
+## Du signal au protocole
+
+**Sur mon PC → Ouvrir dans Mesures** ouvre la séance. La vue individuelle suit une voie. La vue multicanal aligne les voies sur la même échelle de temps, avec un curseur commun et les marqueurs fournis par l’acquisition. Une sélection sur la tête sert à comparer les courbes. Les voies de calcul se choisissent dans le protocole. Une surface ou une position d’électrode absente est signalée.
+
+Un **µV** est un millionième de volt. La tension dépend de la référence d’enregistrement. Un **échantillon** est une mesure à un instant donné. À **200 Hz**, il y a 200 échantillons par seconde, soit un pas de **5 ms**. Le gain vertical règle l’échelle de lecture et la vitesse contrôle le défilement. Les marqueurs indiquent les temps consignés par le système d’acquisition, avec la précision et la latence de ce système.
+
+Sélectionnez un passage sur une courbe et enregistrez votre observation. Depuis le cahier, rouvrez le passage ou créez un brouillon lié. Dans **Instruments et protocoles EEG classiques**, choisissez l’instrument, écrivez votre hypothèse, sélectionnez les voies et réglez la fenêtre. La fin de la fenêtre est exclue. **Enregistrer le brouillon** conserve les réglages. **Vérifier le protocole** contrôle la faisabilité. **Lancer le protocole vérifié** exécute la mesure. L’export JSON conserve paramètres et valeurs. Les graphiques Plotly proposent aussi l’export PNG.
+
+| Instrument | Mesure et interprétation |
+|---|---|
+| Potentiels évoqués | Moyenne des tensions alignées sur les événements d’une même condition, en µV. Une variation de latence entre essais peut atténuer un pic. |
+| Pré-stimulus | Mesure la tension avant le marqueur. L’ordre des essais et le filtrage de l’enregistrement peuvent contribuer à une différence. |
+| Spectre | Welch estime une densité en µV²/Hz et sa puissance intégrée en µV² dans la bande choisie. La durée du segment limite la résolution. |
+| Temps-fréquence | Les ondelettes de Morlet indiquent quand la puissance varie. Les bords sans support complet sont masqués. Une référence permet d’exprimer la variation en dB. |
+| Cohérence | Estime l’association entre deux voies à chaque fréquence, de 0 à 1. Une référence commune ou la conduction de volume peut accroître la valeur. |
+| Artefacts | Signale les fenêtres qui dépassent vos seuils de saut ou d’amplitude, ou paraissent plates. Un signalement demande une inspection. |
+| Topographie animée | Interpole les tensions entre électrodes de position connue à des instants successifs. Les couleurs entre les capteurs sont estimées. Cette carte ne localise pas les sources corticales. |
+
+Chaque instrument comporte **Comprendre cet instrument** avec sa mesure, sa méthode de calcul, son usage et ses limites. Pour partager une observation, choisissez explicitement les données à exporter et vérifiez les conditions de l’étude. Pour sauvegarder le laboratoire, arrêtez le service et copiez tout le dossier `stockage-local/`. Les fichiers déclarés en réserve restent destinés à une validation future. [Crédits et conditions](../THIRD_PARTY.md)

@@ -1,0 +1,88 @@
+:root {
+  color-scheme:light; font-family:Inter,"Segoe UI",sans-serif; color:#203b32; background:#f2f4ed;
+  --paper:#fafbf6; --line:#d3dcd0; --muted:#547065; --forest:#12684c;
+}
+* {box-sizing:border-box}
+body {margin:0}
+button,select,input,.button {font:inherit}
+button,.button,select,input[type=number] {
+  border:1px solid #bdcebf; border-radius:6px; background:var(--paper); color:#284c3b; padding:7px 10px;
+}
+button,.button {font-size:12px; font-weight:600; cursor:pointer; text-decoration:none}
+button:hover,.button:hover {background:#e8f0e2}
+button:disabled,.disabled {opacity:.48;cursor:default}
+:focus-visible {outline:3px solid #e8a05b;outline-offset:2px}
+button.primary {background:var(--forest);color:white;border-color:var(--forest)}
+.mast {display:flex;align-items:center;gap:20px;padding:12px clamp(16px,4vw,70px);border-bottom:1px solid var(--line);background:var(--paper)}
+.brand {font:600 29px Georgia,serif;color:#193e31;letter-spacing:-1.6px;text-decoration:none}
+.division,.connection {font-size:12px;color:var(--muted)}
+.division {padding-left:19px;border-left:1px solid var(--line)}
+.spacer {flex:1}
+.connection i,.legend i,.readouts i {width:8px;height:8px;display:inline-block;border-radius:50%;margin-right:5px;background:#a3a99b}
+.connection .online {background:#39885f}
+main {max-width:1640px;margin:auto;padding:24px clamp(16px,4vw,70px)}
+.pagehead,.sectionhead,.viewhead,.viewfoot,.toolrow,.file-actions,.readouts,.legend {display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.pagehead,.sectionhead,.viewhead,.viewfoot {justify-content:space-between}
+.pagehead {margin-bottom:20px}
+.eyebrow {color:#587460;font:600 10px Consolas,monospace;letter-spacing:1.55px;margin:0 0 6px}
+h1,h2,p {margin:0}
+h1 {font:normal clamp(38px,3vw,54px)/1.08 Georgia,serif;letter-spacing:-1.7px}
+.lead,.site,.sub,.status,.metadata,.physics p {color:var(--muted);font-size:12px;line-height:1.5}
+.lead {margin-top:7px;font-size:14px}
+.import {position:relative;overflow:hidden}
+.import input {position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+.import:focus-within {outline:2px solid #e8a05b}
+.workspace {display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,290px);gap:16px;align-items:start}
+.maincol,aside {display:grid;gap:13px;min-width:0}
+.card,.viewcard {background:var(--paper);border:1px solid var(--line);border-radius:13px;overflow:hidden}
+.card {padding:16px 18px}
+.card h2 {font-size:16px;font-weight:650;letter-spacing:-.3px}
+.viewcard {background:#112e29;color:#e3f2e6;border-color:#1c4037}
+.viewhead,.viewfoot {padding:14px 18px}
+.viewhead h2 {font:normal 26px Georgia,serif}
+.eyebrow.light {color:#a7c3ae}
+.switch {display:flex;gap:2px;padding:2px;border-radius:6px;background:#213e34}
+.switch button,.reframe {background:transparent;color:#c6ddd0;border:1px solid transparent;font-size:11px}
+.switch [aria-pressed=true] {background:#d6e8d6;color:#184d38}
+.canvas-wrap {position:relative}
+#viewport {position:relative;height:clamp(245px,33vh,440px);overflow:hidden;background:radial-gradient(#29483e .8px,transparent 1px);background-size:18px 18px}
+#viewport canvas {width:100%;height:100%;display:block;touch-action:none}
+.marker {position:absolute;pointer-events:none;transform:translate(4px,-105%);color:#eaf6ed;font:600 10px Consolas,monospace;padding:2px 4px;background:#15372ddc;border:1px solid #7d9989;border-radius:4px}
+.reframe {position:absolute;right:11px;bottom:10px;background:#1a3b32;border-color:#587160}
+.reframe:hover {background:#355d4d}
+.view-message {position:absolute;top:15px;left:15px;background:#284b3f;padding:8px}
+.viewfoot {border-top:1px solid #2d4b3e;font-size:11px}
+.viewfoot small {color:#aec5b6;font-size:10px}
+.legend .soma {background:#ffbd82}.legend .axon {background:#c2aaff}.legend .dend {background:#9de6c5}
+.scale {width:185px;font:10px Consolas,monospace}
+.gradient {height:7px;border-radius:4px;background:linear-gradient(to right,#788bff,#7adac0,#ffb36e);margin-bottom:4px}
+.scale>div:last-child {display:flex;justify-content:space-between}
+.time strong,.reading strong,.readouts strong {font-family:Consolas,monospace}
+.timeline {width:100%;margin:12px 0 0;accent-color:var(--forest)}
+.timeline-label {display:flex;justify-content:space-between;font:10px Consolas,monospace;color:var(--muted)}
+.toolrow {margin-top:10px;gap:7px}.toolrow label {font-size:11px;color:var(--muted)}.toolrow select {padding:5px;font-size:11px}
+.push {margin-left:auto}
+.readouts {font-size:11px;margin:10px 0 0}.readouts strong {margin-left:4px}
+.readouts .a {background:#107859}.readouts .b {background:#b8582d}
+#chart {width:100%;height:205px}
+aside label,aside select,aside input {display:block;width:100%}
+aside label {font-size:11px;font-weight:600;color:var(--muted);margin:10px 0 2px}
+aside select,aside input {font-size:12px;margin:3px 0 0;color:#153a2b}
+.reading {display:flex;align-items:baseline;justify-content:space-between;padding:10px;margin:12px 0 5px;background:#e6efe2;border-radius:6px;font-size:11px}
+.reading strong {font-size:16px}
+.metadata {font-family:Consolas,monospace;font-size:10px;margin-bottom:8px}
+.twocol {display:grid;grid-template-columns:1fr 1fr;gap:6px}.wide {width:100%;margin-top:6px}
+.protocol .site,.status,.physics p {margin-top:7px}.protocol .primary {margin-top:12px}
+dl {display:grid;grid-template-columns:1fr auto;font-size:11px;gap:5px;margin:10px 0 0}
+dd {margin:0;font:11px Consolas,monospace}
+.notice {margin:0 0 12px;color:#754924;background:#f7ecdb;padding:9px 13px;border-radius:6px}
+@media(min-width:1200px) {
+  .maincol {grid-template-columns:minmax(0,1.18fr) minmax(0,1fr)}
+  .viewcard {grid-area:1/1}
+  .graph {grid-area:1/2;display:flex;flex-direction:column;min-width:0}
+  .graph .sectionhead {align-items:baseline}
+  .graph #chart {flex:1;min-height:220px}
+  .time {grid-area:2/1/3/3}
+}
+@media(max-width:850px) {.workspace{grid-template-columns:minmax(0,1fr) 225px;gap:8px}.card{padding:12px}.connection{display:none}}
+@media(max-width:690px) {.workspace{display:flex;flex-direction:column}.maincol,aside{width:100%}.division{display:none}.mast{gap:8px}.viewfoot small{max-width:210px}.viewhead h2{font-size:20px}.pagehead{gap:10px}.push{margin-left:0}}

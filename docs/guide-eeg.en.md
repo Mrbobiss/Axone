@@ -1,0 +1,31 @@
+# Your first EEG session
+
+[Français](guide-eeg.fr.md) · [Installation](../README.en.md)
+
+## Choose a recording
+
+1. In **Laboratoire → Modèle ou instrument**, choose **Bibliothèque scientifique · NEMAR**. Enter *audition*. **Termes transmis au catalogue** shows the expanded search terms and lets you edit them. A NEMAR ID opens a study directly.
+2. **Consulter l’étude** opens the study. **Lire la notice en français** translates the description locally. Consult the authors’ original instructions to interpret the experiment. *À vérifier* flags an unknown field.
+3. Select participant, session, task and recording. Expand the list to see required files and compare transfer size with the full study. A remote preview is available for compatible BrainVision recordings when the server supports range reads.
+4. **Importer la sélection** starts a background transfer. **Sur mon PC** shows progress and offers interrupt/resume. A recording becomes available after file verification and indexing. Allow disk space for both originals and a local signal index.
+5. **Importer un fichier** accepts FIF, EDF, BDF, BrainVision and EEGLAB. Include companion files or choose a BIDS folder. A recording without events still supports a spectrum. Scalp maps require usable electrode positions.
+
+## Inspect, annotate and measure
+
+**Sur mon PC → Ouvrir dans Mesures** opens the recording. The single-channel and multichannel views share a timeline, cursor and acquisition markers. Head selections choose which traces to display. Analysis channels are configured in each protocol.
+
+A **µV** is one millionth of a volt. Its value depends on the recording reference. A **sample** is a value acquired at one time point. At **200 Hz**, adjacent samples are **5 ms** apart. Vertical gain scales the display. Playback speed scales the rate of navigation. Event markers have the timing precision and latency of the acquisition system.
+
+Select a segment on a trace and save an observation. Reopen that passage from the notebook or turn the observation into a protocol draft. Expand **Instruments et protocoles EEG classiques**, enter a hypothesis, choose an instrument, select channels and set the time window. The end time is exclusive. **Enregistrer le brouillon** saves the configuration. **Vérifier le protocole** checks feasibility. **Lancer le protocole vérifié** runs the analysis. Export the settings and values as JSON or save a Plotly figure as PNG.
+
+| Instrument | What it measures and a limitation |
+|---|---|
+| Evoked potentials | Mean voltage in µV across trials aligned to events within each condition. Variable response timing can attenuate peaks. |
+| Pre-stimulus analysis | Voltage before the event. Trial order, previous stimuli and existing filters can affect the result. |
+| Spectrum | Welch power spectral density in µV²/Hz and integrated band power in µV². Segment duration limits frequency resolution. |
+| Time–frequency | Morlet wavelet power across time. Incomplete edges are masked. An optional reference gives a change in dB. |
+| Coherence | Frequency-specific association between two channels from 0 to 1. Volume conduction and a shared reference can inflate it. |
+| Artefact detection | Flags windows based on amplitude, flatness and jumps. Inspect each flag in the signal. |
+| Animated topography | Interpolated scalp voltage over time within the area covered by known electrodes. Values between sensors are estimates. A scalp map cannot identify a cortical source. |
+
+Each instrument has a French explanation under **Comprendre cet instrument**. Before sharing exports, check the study’s terms. To back up the local laboratory, stop the service and copy the entire `stockage-local/` directory. Sealed validation records are kept separate from exploratory sources. [Third-party notices](../THIRD_PARTY.md)

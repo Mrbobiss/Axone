@@ -1,0 +1,10 @@
+__pycache__/
+.venv/
+*.py[cod]
+scientifique/sorties/
+espace3d/node_modules/
+stockage-local/
+# Fichiers locaux reconstruits à partir des originaux Allen.
+donnees/allen-464212183.nwb
+donnees/allen-464212183.swc
+donnees/cellule.js

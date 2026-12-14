@@ -1,0 +1,4 @@
+neuron==9.0.2
+numpy==2.2.6
+scipy==1.15.3
+plotly==6.1.2

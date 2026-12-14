@@ -1,0 +1,19 @@
+{
+  "name": "axone-espace-3d",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "test:anatomie": "node test-anatomie.mjs",
+    "build": "esbuild application.ts --bundle --minify --loader:.html=text --target=es2020 --outfile=public/application.js"
+  },
+  "dependencies": {
+    "@angular/common": "19.2.15",
+    "@angular/compiler": "19.2.15",
+    "@angular/core": "19.2.15",
+    "@angular/platform-browser": "19.2.15",
+    "rxjs": "7.8.2",
+    "three": "0.180.0",
+    "zone.js": "0.15.1"
+  },
+  "devDependencies": {"esbuild": "0.25.12"}
+}

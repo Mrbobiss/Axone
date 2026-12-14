@@ -1,0 +1,100 @@
+{
+  "notebook": "8bb91c7dfe6336eb3839436aee4568d4b9bad0ed",
+  "fif": "2a4cdfd5178c724e87800bf26490228999edb8387d883a442db6a61e3980d630",
+  "revision": "ff11aae548ba58e318f041e2aed581ee69f85383",
+  "dimensions": [
+    289,
+    120,
+    192
+  ],
+  "mode_entrainement": false,
+  "lots": [
+    58,
+    58,
+    58,
+    58,
+    57
+  ],
+  "processeur": "event_types='Eeg' aggregation='single' allow_missing=True frequency=200.0 batch_transform=None channel_order='per_recording' offset=0.0 baseline=None baseline_mode='mean' picks=('eeg',) apply_proj=False filter=(0.1, 75.0) on_filter_too_long='raise' filter_method='fir' iir_params=None apply_hilbert=False notch_filter=[50.0, 60.0] drop_bads=False mne_cpus=-1 infra=MapInfra(timeout_min=120, cpus_per_task=10, version='1') scaler='RobustScaler' store_dtype='float16' scale_factor=None clamp=20.0 fill_non_finite=None reference=None allow_maxshield=False",
+  "bibliotheques": {
+    "mne": "1.13.2",
+    "numpy": "2.5.5",
+    "torch": "2.15.0+cpu",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.10.0",
+    "universal-brain": "0.1.1",
+    "neuralset": "0.5.0",
+    "neuraltrain": "0.5.0"
+  },
+  "versions_archive": {
+    "mne": "1.13.2",
+    "numpy": "2.5.5",
+    "torch": "2.15.0+cpu",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.10.0",
+    "universal-brain": "0.1.1",
+    "neuralset": "0.5.0",
+    "neuraltrain": "0.5.0"
+  },
+  "python": "3.12.16",
+  "resultats": {
+    "signal": {
+      "plis": [
+        0.6379310344827587,
+        0.7068965517241379,
+        0.603448275862069,
+        0.7586206896551724,
+        0.7017543859649122
+      ],
+      "moyenne": 0.68173018753781,
+      "bonnes_reponses": [
+        37,
+        41,
+        35,
+        44,
+        40
+      ],
+      "equilibre": 0.681724574999464,
+      "predictions_changees": 0,
+      "ecart_max_caracteristiques": 0.0,
+      "plis_archives": [
+        0.6379310344827587,
+        0.7068965517241379,
+        0.603448275862069,
+        0.7586206896551724,
+        0.7017543859649122
+      ]
+    },
+    "tiny": {
+      "plis": [
+        0.7413793103448276,
+        0.7758620689655172,
+        0.7413793103448276,
+        0.7758620689655172,
+        0.8070175438596491
+      ],
+      "moyenne": 0.7683000604960678,
+      "bonnes_reponses": [
+        43,
+        45,
+        43,
+        45,
+        46
+      ],
+      "equilibre": 0.7680585032263596,
+      "predictions_changees": 0,
+      "ecart_max_caracteristiques": 0.0,
+      "plis_archives": [
+        0.7413793103448276,
+        0.7758620689655172,
+        0.7413793103448276,
+        0.7758620689655172,
+        0.8070175438596491
+      ]
+    }
+  },
+  "fichiers_tiny": {
+    "model.safetensors": "742cbbc2204b4439769296f3aa5e1081d295b8fcfd74ca369e690f3f6d9f100b",
+    "config.json": "9536e5d5d472cd0af1983162c87916c95147444831162b947540f628f3e7abfa"
+  }
+}

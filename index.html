@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Axone · Laboratoire neuronal</title><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css">
+  <script defer src="donnees/cellule.js"></script><script defer src="modele.js"></script>
+  <script defer src="affichage.js"></script><script defer src="interface.js"></script>
+</head>
+<body>
+<header class="mast"><div class="brand"><canvas id="logo" width="70" height="70" aria-hidden="true"></canvas>Axone</div>
+  <span class="division">Laboratoire neuronal</span><div class="grow"></div>
+  <span class="local"><i></i> Session locale</span>
+  <a class="top-action" href="http://127.0.0.1:8766/laboratoire.html" target="_top">Laboratoire</a>
+  <a class="top-action" href="http://127.0.0.1:8765/3d/" title="Espace 3D local · lanceur Demarrer-Axone-3D.cmd">Établi 3D</a>
+  <button class="top-action" id="protocol">Protocole</button>
+  <button class="top-action" id="export"><span aria-hidden="true">↓</span> Exporter</button>
+</header>
+<main>
+  <div class="intro"><div><p class="eyebrow">ÉLECTROPHYSIOLOGIE</p><h1>Réponse d’un neurone</h1>
+    <p class="lede">Rejouez un courant injecté dans une cellule réelle et comparez sa réponse à votre modèle.</p></div></div>
+  <div class="workspace">
+    <aside class="sample card">
+      <div class="panel-heading"><h2>Cellule de référence</h2></div>
+      <button class="anatomy-preview" id="specimen" title="Explorer la reconstruction anatomique">
+        <canvas id="thumbnail" aria-label="Reconstruction des dendrites de la cellule Allen"></canvas>
+        <span class="enlarge" aria-hidden="true">⤢</span></button>
+      <div class="cell-meta"><strong>Cellule Sst de souris</strong><small>Cortex visuel primaire · couche 5</small><small>Allen Institute · 464212183</small></div>
+      <div class="sweep-title"><h2>Essais enregistrés</h2><span class="tiny">05</span></div>
+      <div id="sweeps" aria-label="Sélection de l’essai"></div>
+    </aside>
+    <section class="record">
+      <div class="scope">
+        <div class="scope-head"><div><div class="scope-meta" id="sweep-label"></div><h2>Potentiel de membrane</h2></div>
+          <label class="zoom-label">Fenêtre<select id="window"><option value="all">Vue complète</option><option value="start">Début du palier</option></select></label></div>
+        <div class="legend"><span><i class="line real"></i>Cellule réelle</span><span><i class="line model"></i>Modèle</span>
+          <span id="base-key" hidden><i class="line base"></i>Modèle initial</span></div>
+        <div class="run-feedback" role="status" aria-atomic="true"><span id="run-number"></span><strong id="run-outcome"></strong></div>
+        <div class="plot-title"><span>Tension · mV</span><span id="position"></span></div>
+        <canvas id="voltage" class="chart" aria-label="Tension enregistrée et tension simulée au cours du temps"></canvas>
+        <div class="plot-title"><span>Courant injecté · pA</span></div>
+        <canvas id="stimulus" class="chart" aria-label="Courant mesuré, injecté dans les deux cellules"></canvas>
+        <div class="axis-label">Temps depuis le début du palier (ms)</div>
+      </div>
+      <div class="results card"><div class="results-head"><h2>Mesures pendant le palier</h2><button class="text-btn" id="series">Comparer les essais ↗</button></div>
+        <table><thead><tr><th>Mesure</th><th>Cellule réelle</th><th>Modèle</th><th class="baseline" hidden>Initial</th></tr></thead>
+        <tbody><tr><th>Potentiels d’action</th><td id="measured-count"></td><td id="model-count"></td><td class="baseline" id="base-count" hidden></td></tr>
+        <tr><th>Premier pic <small>(ms)</small></th><td id="measured-lat"></td><td id="model-lat"></td><td class="baseline" id="base-lat" hidden></td></tr>
+        <tr><th>Creux médian après un pic <small>(mV)</small></th><td id="measured-trough"></td><td id="model-trough"></td><td class="baseline" id="base-trough" hidden></td></tr></tbody></table>
+        <p class="error-stat" id="error-stat"></p>
+        <p id="interpretation" class="interpretation" aria-live="polite"></p>
+      </div>
+    </section>
+    <aside class="settings card"><div class="settings-head"><p class="eyebrow">MODÈLE BIOPHYSIQUE</p><h2>Hodgkin–Huxley</h2>
+      <p>Calcul JavaScript · 1 compartiment<br>Na⁺, K⁺ et fuite · cinétique du calmar</p></div>
+      <div class="actions">
+        <button id="apply" class="primary"><span aria-hidden="true">▷</span> Relancer la simulation</button>
+        <button id="default-experiment" class="text-btn">↶ Conditions de base · essai 30</button>
+        <label class="auto-option"><input id="auto-run" type="checkbox" checked> Recalcul automatique</label>
+        <small id="status" role="status"></small>
+      </div>
+      <div id="controls"></div>
+      <div class="k-steps" aria-label="Modifier la conductance actuelle du potassium">
+        <button id="potassium-test" class="scenario" title="Réduire le potassium actuel de 15 % et recalculer">K⁺ −15 %</button>
+        <button id="potassium-up" class="scenario" title="Augmenter le potassium actuel de 15 % et recalculer">K⁺ +15 %</button>
+      </div>
+      <details class="advanced-settings"><summary>Capacité et potentiels d’inversion</summary><div id="advanced-controls"></div></details>
+      <button id="reset" class="text-btn">Rétablir les paramètres initiaux</button>
+    </aside>
+  </div>
+  <footer><span>Source des mesures · <a href="https://celltypes.brain-map.org/experiment/electrophysiology/464212183" target="_blank" rel="noreferrer">Allen Cell Types Database ↗</a></span><a href="scientifique/sorties/atelier.html">Ouvrir l’atelier Python + NEURON →</a><span id="footer-rate"></span></footer>
+</main>
+<dialog id="details"><div class="dialog-head"><h2 id="dialog-title"></h2><button class="close" aria-label="Fermer">×</button></div>
+  <div id="anatomy-content" hidden><div class="large-anatomy"><canvas id="morphology" aria-label="Vue orientable des dendrites reconstruites"></canvas></div>
+  <label class="rotation">Angle de vue <input id="rotation" type="range" min="-180" max="180" value="0"> <output id="angle">0°</output></label>
+  <p>Reconstruction dendritique de la cellule de souris Sst-IRES-Cre;Ai14-165865.05.02.01. Le point orange repère le corps cellulaire. La rotation se fait autour de l’axe vertical.</p>
+  <a href="donnees/allen-464212183.swc" download>Télécharger la morphologie SWC</a></div>
+  <div id="method-content" hidden>
+  <h3>Rejouer l’expérience</h3><p>Choisissez un essai puis déplacez un curseur ou saisissez sa valeur. Le recalcul automatique actualise la courbe orange et les mesures. Décochez cette option pour préparer plusieurs réglages, puis cliquez sur <b>Relancer la simulation</b>. À réglages identiques, ce modèle déterministe reproduit la même courbe.</p>
+  <p>Chaque clic sur <b>K⁺ −15 %</b> ou <b>K⁺ +15 %</b> modifie la valeur affichée du potassium, conserve les autres réglages et lance le calcul. La courbe violette montre le modèle initial. Le bilan au-dessus du graphe compare le nouveau calcul au précédent sur le même essai.</p>
+  <h3>Éprouver une prédiction</h3><p>Utilisez les essais 22, 27, 28 et 30 pour explorer les paramètres. Réservez le 35 pour essayer vos réglages à une nouvelle intensité. La tension mesurée sert uniquement à évaluer la prédiction.</p>
+  <h3>Lire les résultats</h3><p>Chaque palier dure une seconde. Le temps zéro marque son début. Un pic correspond au passage de la tension au-dessus de 0 mV, avec au moins 2 ms entre deux pics. La latence est le délai avant le premier passage. L’erreur RMS résume l’écart entre les deux tensions sur toute la durée du palier.</p>
+  <h3>Quel moteur produit la courbe orange ?</h3><p>Le navigateur exécute les équations de Hodgkin–Huxley écrites dans <code>modele.js</code>. Les conductances initiales de 120, 36 et 0,3 mS/cm² et la cinétique à 6,3 °C proviennent du modèle classique du calmar. La surface effective fixe la densité de courant. Toute la membrane partage la même tension. Le dessin dendritique est une reconstruction réelle affichée indépendamment du calcul.</p>
+  <p>Le premier pic est daté au passage montant à 0 mV. Pour le creux, on prend la tension minimale dans les 10 ms suivant chaque passage, en s’arrêtant au prochain pic ou à la fin du palier, puis la médiane de ces minima. L’écart RMS combine des différences de tension et de synchronisation des pics. Une erreur sur cet indicateur peut avoir plusieurs causes biologiques ou numériques.</p>
+  <h3>Les modèles publiés de cette cellule</h3><p>L’Allen Institute rattache à la cellule 464212183 deux modèles détaillés, le <b>périsomatique 472299363</b> et le <b>all-active 497233216</b>. Le second distribue des conductances actives dans plusieurs régions de la cellule. La courbe orange de cet écran provient du modèle pédagogique local.</p>
+  <p><a href="https://celltypes.brain-map.org/experiment/electrophysiology/464212183" target="_blank" rel="noreferrer">Consulter les modèles Allen ↗</a> · <a href="scientifique/sorties/atelier.html">Voir le calcul séparé sous NEURON</a></p>
+  <p><a href="https://modeldb.science/5426" target="_blank" rel="noreferrer">Modèle classique dans ModelDB ↗</a> · <a href="donnees/allen-464212183.nwb" download>Enregistrement brut NWB</a></p>
+  <h3>Contrôle indépendant avec Brian2</h3><p>Un second calcul avec Brian2 2.9.0 et l’intégrateur RK4 donne les mêmes nombres de pics que le moteur local pour les cinq essais aux paramètres initiaux. Les latences du premier pic diffèrent de moins de 0,01 ms. Ce contrôle porte sur les calculs. La fidélité à la cellule se lit dans la colonne « Cellule réelle ».</p>
+  <a href="donnees/controle-brian2.json">Résultats du contrôle Brian2</a>
+  <h3>Reprendre une expérience exportée</h3><label>Fichier de résultats JSON <input type="file" id="import" accept=".json,application/json"></label><p id="import-status" role="status"></p></div>
+  <div id="series-content" hidden><p>Nombre de potentiels d’action pendant un palier d’une seconde. Les mêmes paramètres sont appliqués à chaque essai.</p>
+    <div class="series-table"><table><thead><tr><th>Essai</th><th>Courant</th><th>Cellule réelle</th><th>Initial</th><th>Vos réglages</th></tr></thead><tbody id="series-rows"></tbody></table></div>
+    <label><input type="checkbox" id="with-test"> Inclure l’essai de test à +210 pA</label>
+  </div>
+</dialog>
+</body></html>

@@ -1,0 +1,14 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bibliothèque scientifique · Axone</title><link rel="stylesheet" href="laboratoire.css"><link rel="stylesheet" href="atelier-eeg.css"><link rel="stylesheet" href="bibliotheque.css"><script type="module" src="bibliotheque.js"></script></head><body><main>
+<header class="intro"><h1>Bibliothèque scientifique</h1></header>
+<div class="line" id="modes" aria-label="Bibliothèque"><button data-mode="recherche" aria-pressed="true">Rechercher en ligne</button><button data-mode="locale">Sur mon PC</button><button data-mode="fichier">Importer un fichier</button></div>
+<p role="status" id="statut"></p>
+<section id="recherche"><article><h2>Découvrir une étude NEMAR</h2><form id="chercher"><label>Question, thème ou identifiant NEMAR<input type="search" id="mots" list="themes" placeholder="Par exemple, prise de décision"></label><datalist id="themes"></datalist>
+<details><summary>Termes transmis au catalogue</summary><label>Un terme ou une expression par ligne<textarea id="termes"></textarea></label></details>
+<div class="line"><label class="inline"><input type="checkbox" checked id="eeg">EEG du cuir chevelu</label><button class="primary">Rechercher</button></div></form></article>
+<div id="resultats"></div><article id="notice" hidden></article></section>
+<section id="locale" hidden><article><h2>Enregistrements disponibles hors ligne</h2><div id="disque"></div></article><article><h2>Imports</h2><div id="travaux"></div></article></section>
+<section id="fichier" hidden><article><h2>Importer depuis mon PC</h2><p>Choisissez un FIF, EDF, BDF, BrainVision ou EEGLAB avec ses fichiers compagnons, ou sélectionnez un dossier BIDS. Les originaux sont conservés dans le laboratoire.</p>
+<form id="envoyer"><label>Fichiers de l’enregistrement<input id="fichiers" type="file" multiple></label><label>Ou dossier BIDS<input type="file" multiple webkitdirectory id="dossier"></label>
+<label>Enregistrement à ouvrir<select id="principal" required></select></label><label>Étude ou provenance<input required id="provenance" maxlength="200"></label><label>Identifiant du participant dans l’étude<input required id="participant" maxlength="140"></label>
+<button class="primary">Importer la sélection locale</button></form></article></section>
+</main></body></html>

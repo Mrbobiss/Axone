@@ -1,0 +1,41 @@
+{
+  "engine": "Brian2",
+  "version": "2.9.0",
+  "method": "RK4",
+  "dtMs": 0.025,
+  "model": "HH-1.0",
+  "sha256": "6e663e329261c4302748df0286edd6a3168ff3e20f2433f413e2ac6240d10ddb",
+  "params": {
+    "area": 1600,
+    "sodium": 120,
+    "potassium": 36,
+    "leak": 0.3
+  },
+  "rows": [
+    {
+      "id": 22,
+      "count": 0,
+      "firstMs": null
+    },
+    {
+      "id": 27,
+      "count": 1,
+      "firstMs": 4.417836114102759
+    },
+    {
+      "id": 28,
+      "count": 1,
+      "firstMs": 3.297661938395493
+    },
+    {
+      "id": 30,
+      "count": 58,
+      "firstMs": 2.4000947401347386
+    },
+    {
+      "id": 35,
+      "count": 76,
+      "firstMs": 1.6129260017277378
+    }
+  ]
+}

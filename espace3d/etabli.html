@@ -1,0 +1,93 @@
+<header class="mast" *ngIf="!embedded"><a class="brand" href="/">Axone</a><span class="division">Laboratoire neuronal</span>
+  <span class="spacer"></span><span class="connection"><i [class.online]="connected"></i>{{connected ? 'Session locale' : 'Connexion'}}</span>
+  <a class="button secondary" href="/index.html">Comparaison Allen ↗</a></header>
+<main [class.focus-layout]="!panels">
+  <div class="pagehead"><div><p class="eyebrow">ÉLECTROPHYSIOLOGIE SPATIALE</p><h1>Établi 3D</h1>
+    <p class="lead">{{name}} <span *ngIf="geo">· {{geo.sections}} sections · {{geo.segments.length}} compartiments électriques</span></p></div>
+    <div class="file-actions" *ngIf="!teaching"><label class="button secondary import" [class.disabled]="busy || !connected">Importer un SWC
+      <input id="swc" type="file" accept=".swc,.txt" [disabled]="busy || !connected" (change)="importFile($event)"></label>
+      <button *ngIf="name!=='Allen · 464212183'" [disabled]="busy || !connected" (click)="loadDefault()">Cellule Allen</button>
+    </div></div>
+  <div *ngIf="error || !connected" class="notice" role="status">{{error || status}}
+    <button *ngIf="!connected && !busy" (click)="connect()">Reconnecter</button></div>
+  <div class="workspace">
+    <div class="maincol">
+      <section class="viewcard atlas" #atlas>
+        <div class="atlas-head"><div class="atlas-title"><p class="atlas-origin">{{name}}</p>
+          <h2>{{mode==='tension'?'Potentiel par compartiment':titles[view]}}</h2></div>
+          <div class="atlas-actions"><button (click)="panels=!panels" [attr.aria-pressed]="!panels" [hidden]="expanded">{{panels?'Masquer les panneaux':'Afficher les panneaux'}}</button>
+            <button id="fullscreen" (click)="full()">{{expanded?'Quitter le plein écran':'⛶ Plein écran'}}</button></div>
+        </div>
+        <div class="atlas-settings"><div class="switch" aria-label="Grandeur affichée">
+          <button [attr.aria-pressed]="mode==='anatomie'" (click)="showMode('anatomie')">Anatomie</button>
+          <button [attr.aria-pressed]="mode==='tension'" (click)="showMode('tension')">Tension</button></div>
+          <label>Rendu <select id="style3d" [disabled]="mode==='tension'" [value]="mode==='tension'?'scientifique':style" (change)="setStyle($any($event.target).value)">
+            <option value="scientifique">Scientifique</option><option value="anatomique">Anatomique</option><option value="pedagogique">Pédagogique</option>
+          </select></label>
+          <label *ngIf="style==='pedagogique' && mode==='anatomie' && internalAvailable">Intérieur
+            <select id="inside" [value]="inside" (change)="setInside($any($event.target).value)"><option value="surface">Surface</option><option value="coupe">Coupe</option><option value="transparent">Transparence</option></select></label>
+          <button class="legend-toggle" id="legends" (click)="toggleLegend()" [attr.aria-pressed]="legends">Légendes</button>
+        </div>
+        <div class="canvas-wrap"><div #viewport id="viewport" aria-label="Reconstruction tridimensionnelle du neurone. Double-clic pour centrer la structure."></div>
+          <span class="view-message" *ngIf="graphicsError || !geo || !connected">{{!connected ? status : graphicsError || status}}
+            <button *ngIf="!connected && !busy" (click)="connect()">Reconnecter</button></span>
+          <span class="interior-tag" *ngIf="style==='pedagogique' && inside!=='surface' && mode==='anatomie'">Organites illustratifs</span>
+        </div>
+        <div class="atlas-views" aria-label="Cadrage anatomique"><button *ngFor="let v of views" [attr.data-view]="v.key"
+          [attr.aria-pressed]="view===v.key" [disabled]="!available(v.key)" (click)="setView(v.key)">{{v.name}}</button>
+          <button id="isoler" class="isolate" [attr.aria-pressed]="isolated" [disabled]="!geo" (click)="toggleIsolation()">{{isolated?'Tout afficher':'Isoler la sélection'}}</button>
+        </div>
+        <div class="atlas-interior" *ngIf="style==='pedagogique' && inside!=='surface' && mode==='anatomie'">
+          <label *ngIf="inside==='coupe'">Profondeur de coupe <input type="range" min="-.7" max=".7" step=".025" [value]="planeOffset" (input)="cut(+$any($event.target).value)"></label>
+          <label>Repère <select aria-label="Organelle" (change)="organelle=$any($event.target).value"><option value="">Choisir un élément</option>
+            <option *ngFor="let n of structures" [value]="n+' · '+roles[n]">{{n}}</option></select></label>
+          <small *ngIf="organelle">{{organelle}}</small></div>
+        <div class="atlas-foot" *ngIf="legends"><div class="legend" *ngIf="mode==='anatomie'"><span><i class="soma"></i>Soma</span>
+          <span><i class="dend"></i>Dendrite</span><span><i class="axon"></i>Axone</span></div>
+          <div class="scale" *ngIf="mode==='tension'"><div class="gradient"></div><div><span>≤ −80</span><span>−65</span><span>≥ −50 mV</span></div></div>
+          <small>Glisser pour tourner · molette pour zoomer · double-clic pour centrer</small></div>
+        <div class="atlas-source">
+          <span>{{mode==='tension'?'Tensions NEURON · géométrie à l’échelle SWC':style==='scientifique'?'Centres et rayons SWC · échelle 1:1':style==='pedagogique'?'Rayons des prolongements ×4 · distances entre centres conservées':'Rayons SWC · enveloppe somatique, raccords et texture interpolés'}}</span>
+          <a href="/laboratoire.html#cahier/anatomie" target="_blank" rel="noopener">Méthode ↗</a></div>
+      </section>
+      <section class="card time"><div class="sectionhead"><h2>Temps simulé</h2><strong id="clock">{{fmt(time)}} ms</strong></div>
+        <input id="timeline" class="timeline" type="range" min="0" [max]="frontier>0?frontier:0" [value]="index"
+          [disabled]="frontier<1 || busy && !playing" aria-label="Temps dans les données calculées" (input)="seek(+$any($event.target).value)">
+        <div class="timeline-label"><span>0 ms</span><span>Calculé {{fmt(frontier>0 ? frontier*step : 0)}} / {{fmt(end*step)}} ms</span></div>
+        <div class="toolrow"><button id="play" (click)="toggle()" [disabled]="!geo || dirty || !connected || busy && !playing && intent!=='end'">{{playing || busy && intent==='end'?'Ⅱ Pause':'▷ Lecture'}}</button>
+          <button id="step" (click)="next()" [disabled]="!geo || dirty || busy || playing || index>=end || !connected">+ {{fmt(step)}} ms</button>
+          <label>Vitesse <select aria-label="Vitesse de lecture" [value]="speed" (change)="speed=+$any($event.target).value">
+            <option value="5">5 ms/s</option><option value="20">20 ms/s</option><option value="80">80 ms/s</option></select></label>
+          <button class="push" id="finish" (click)="finish()" [disabled]="!geo || dirty || busy || playing || frontier>=end || !connected">Calculer jusqu’à la fin</button></div>
+      </section>
+      <section class="card graph"><div class="sectionhead"><h2>Enregistrements des sondes</h2>
+        <span class="sub">Palier à {{fmt(appliedPa)}} pA · zone teintée</span></div>
+        <div class="readouts"><span><i class="a"></i>A · {{label(probeA)}} <strong id="va">{{voltage(probeA)}}</strong></span>
+          <span><i class="b"></i>B · {{label(probeB)}} <strong id="vb">{{voltage(probeB)}}</strong></span></div>
+        <div #chart id="chart" aria-label="Traces de tension NEURON des deux sondes"></div></section>
+    </div>
+    <aside><section class="card inspector"><p class="eyebrow">INSPECTEUR</p><h2>Compartiment sélectionné</h2>
+      <label>Région<select id="region" [disabled]="!geo" [value]="typeFilter" (change)="filterAndChoose($any($event.target).value)">
+        <option value="">Toutes les régions</option><option *ngFor="let t of types" [value]="t">{{region(t)}}</option></select></label>
+      <label>Compartiment<select id="segment" [disabled]="!geo" (change)="choose(+$any($event.target).value)">
+        <option *ngFor="let o of filteredOptions" [value]="o.id" [selected]="o.id===selected">{{o.label}}</option></select></label>
+      <div class="reading"><span>Potentiel à {{fmt(time)}} ms</span><strong id="vselected">{{voltage(selected)}}</strong></div>
+      <p *ngIf="selectedMeta as s" class="metadata">Section {{s.section}} · position {{fmt(s.x,3)}}<br>Branche SWC {{s.from}} → {{s.to}}<br>{{dimensions}}</p>
+      <div class="twocol"><button id="probe-a" [disabled]="!geo" (click)="probe('A')">Sonde A ici</button>
+        <button id="probe-b" [disabled]="!geo" (click)="probe('B')">Sonde B ici</button></div>
+      <button id="place" class="wide" [disabled]="!geo || busy" (click)="placeStim()">Placer la stimulation ici</button></section>
+      <section class="card protocol"><p class="eyebrow">STIMULATION</p><h2>Injection de courant</h2>
+        <p class="site">Électrode I · {{label(site)}}</p>
+        <div class="twocol"><label>Courant (pA)<input id="pa" type="number" min="-200" max="200" [value]="pa" (input)="pa=$any($event.target).valueAsNumber;stop()"></label>
+          <label>Durée (ms)<input id="duration" type="number" min="1" max="1200" [value]="duration" (input)="duration=$any($event.target).valueAsNumber;stop()"></label></div>
+        <button id="launch" class="primary wide" (click)="reset(true)" [disabled]="!geo || !valid || busy || !connected">▷ Lancer le protocole</button>
+        <button id="base" class="wide" (click)="defaults()" [disabled]="!geo || busy || !connected">↶ Conditions de base</button>
+        <p class="status" role="status">{{!valid?'Vérifiez les propriétés et le palier (−200 à +200 pA, 1 à 1 200 ms).':dirty?'Réglages en attente. Lancez le protocole.':status}}</p>
+      </section>
+      <section class="card physics"><h2>Propriétés électriques</h2>
+      <p>{{model==='atelier-hh'?'Canaux sodium et potassium du modèle classique.':teaching?'Membrane passive à un compartiment.':'Membrane passive multicompartimentale.'}} NEURON {{engine}} · {{teaching?'6,3':'34'}} °C · repos initial −65 mV.</p>
+      <label *ngFor="let k of keys">{{fields[k][0]}}<input type="number" step="any" [min]="fields[k][1]" [max]="fields[k][2]" [value]="params[k]" (input)="params[k]=$any($event.target).valueAsNumber;stop()"></label>
+      <p>Les réglages s’appliquent à la prochaine stimulation dans cette session.</p></section>
+    </aside>
+  </div>
+</main>
